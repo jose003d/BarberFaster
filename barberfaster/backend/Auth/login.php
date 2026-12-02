@@ -43,6 +43,19 @@ if (
     responderErrorAuth(422, 'Revisa el documento o correo y la contraseña ingresados.');
 }
 
+// Frena a quien prueba contraseñas: 5 fallos por cuenta o 30 por conexión en 15 minutos.
+require_once __DIR__ . '/../config/limite_intentos.php';
+$ventanaLogin = 15 * 60;
+$claveCuenta = 'login_cuenta_' . strtolower($identificador);
+$claveIp = 'login_ip_' . ipCliente();
+$espera = max(
+    segundosHastaNuevoIntento($claveCuenta, 5, $ventanaLogin),
+    segundosHastaNuevoIntento($claveIp, 30, $ventanaLogin)
+);
+if ($espera > 0) {
+    responderErrorAuth(429, 'Demasiados intentos fallidos. Espera ' . textoEspera($espera) . ' e inténtalo de nuevo.');
+}
+
 try {
     $stmt = $pdo->prepare("
         SELECT id_usuario, id_barberia, documento, nombre_completo, telefono, correo, password, rol, estado, debe_cambiar_contrasena, atiende_clientes
@@ -68,8 +81,11 @@ try {
         || $usuario['estado'] !== 'ACTIVO'
         || !in_array($usuario['rol'], ['SUPERADMIN', 'ADMINISTRADOR', 'BARBERO'], true)
     ) {
+        registrarIntento($claveCuenta, $ventanaLogin);
+        registrarIntento($claveIp, $ventanaLogin);
         responderErrorAuth(401, $mensajeGenerico);
     }
+    borrarIntentos($claveCuenta);
 
     if ($usuario['rol'] === 'SUPERADMIN' && !esAccesoSuperadminPermitido()) {
         responderErrorAuth(403, 'El acceso SUPERADMIN no está habilitado en este dominio.');

@@ -28,6 +28,8 @@ try {
         "servicios" => $servicios
     ]);
 } catch (Exception $e) {
-    echo json_encode(["status" => "error", "mensaje" => "Error al obtener servicios del barbero: " . $e->getMessage()]);
+    error_log('Error al obtener servicios del barbero: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(["status" => "error", "mensaje" => "No se pudieron cargar los servicios del barbero."]);
 }
 ?>

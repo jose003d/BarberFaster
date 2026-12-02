@@ -420,6 +420,9 @@ try {
     if ($codigo >= 400 && $codigo < 500) {
         http_response_code($codigo);
     }
-    // Informa al frontend de que la operación falló y devuelve el motivo.
-    echo json_encode(["status" => "error", "mensaje" => "Error al agendar cita: " . $e->getMessage()]);
+    // Informa al frontend del motivo, salvo errores de base de datos (detalles internos).
+    error_log('Error al agendar cita: ' . $e->getMessage());
+    echo json_encode(["status" => "error", "mensaje" => $e instanceof PDOException
+        ? "No se pudo agendar la cita. Inténtalo de nuevo."
+        : "Error al agendar cita: " . $e->getMessage()]);
 }

@@ -23,6 +23,8 @@ try {
         "datos" => $servicios
     ]);
 } catch (Exception $e) {
-    echo json_encode(["status" => "error", "mensaje" => "Error al listar servicios: " . $e->getMessage()]);
+    error_log('Error al listar servicios: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(["status" => "error", "mensaje" => "No se pudieron cargar los servicios."]);
 }
 ?>

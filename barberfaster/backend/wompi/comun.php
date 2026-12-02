@@ -295,6 +295,10 @@ function wompiAplicarTransaccion(PDO $pdo, array $transaccion, int $idBarberia):
                 p.expira_en <= NOW() AS expirado,
                 p.id_transaccion,
                 c.id_barberia,
+                c.id_barbero,
+                c.fecha,
+                c.hora_inicio,
+                c.hora_fin,
                 c.estado AS estado_cita,
                 c.dni_cliente,
                 cl.nombre AS nombre_cliente,
@@ -335,10 +339,15 @@ function wompiAplicarTransaccion(PDO $pdo, array $transaccion, int $idBarberia):
         }
 
         $estadoCita = $pago['estado_cita'];
+        $llegoTarde = (int) $pago['expirado'] === 1 || $estadoCita === 'CANCELADA';
+        // Si el pago llegó después de los 10 minutos pero la cita se canceló solo por
+        // eso (no porque el cliente la cancelara) y el horario sigue libre, se confirma:
+        // el cliente pagó y no tiene sentido obligarlo a pedir un reembolso.
+        $recuperarCita = $estado === 'APPROVED'
+            && $llegoTarde
+            && wompiPuedeRecuperarCita($pdo, $pago);
         $estadoPago = match ($estado) {
-            'APPROVED' => ((int) $pago['expirado'] === 1 || $estadoCita === 'CANCELADA')
-                ? 'LATE_APPROVED'
-                : 'APPROVED',
+            'APPROVED' => ($llegoTarde && !$recuperarCita) ? 'LATE_APPROVED' : 'APPROVED',
             'DECLINED' => 'DECLINED',
             'VOIDED' => 'VOIDED',
             'ERROR' => 'ERROR',
@@ -359,10 +368,11 @@ function wompiAplicarTransaccion(PDO $pdo, array $transaccion, int $idBarberia):
         ]);
 
         if ($estadoPago === 'APPROVED') {
+            // Una cita recuperada viene de CANCELADA (la canceló el vencimiento del pago).
             $stmtCita = $pdo->prepare("
                 UPDATE citas
                 SET estado = 'CONFIRMADA'
-                WHERE id_cita = :id_cita AND estado = 'PENDIENTE'
+                WHERE id_cita = :id_cita AND estado = " . ($recuperarCita ? "'CANCELADA'" : "'PENDIENTE'") . "
             ");
             $stmtCita->execute([':id_cita' => $pago['id_cita']]);
             if ($stmtCita->rowCount() !== 1) {
@@ -419,6 +429,50 @@ function wompiAplicarTransaccion(PDO $pdo, array $transaccion, int $idBarberia):
         }
         throw $error;
     }
+}
+
+// Decide si una cita cuyo pago se aprobó después de los 10 minutos todavía se puede
+// confirmar. Se llama dentro de la transacción de wompiAplicarTransaccion.
+function wompiPuedeRecuperarCita(PDO $pdo, array $pago): bool
+{
+    // Solo citas canceladas por el vencimiento del pago (EXPIRED) o aún pendientes.
+    // Si el cliente canceló la cita, el pago sigue PENDING y la cita CANCELADA: no se recupera.
+    $canceladaPorVencimiento = $pago['estado_pago'] === 'EXPIRED' && $pago['estado_cita'] === 'CANCELADA';
+    $pendienteVencida = $pago['estado_pago'] === 'PENDING' && $pago['estado_cita'] === 'PENDIENTE';
+    if (!$canceladaPorVencimiento && !$pendienteVencida) {
+        return false;
+    }
+
+    // La cita no puede haber empezado ya.
+    $ahora = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s');
+    if ($pago['fecha'] . ' ' . $pago['hora_inicio'] <= $ahora) {
+        return false;
+    }
+
+    // Bloquea al barbero igual que agendar_cita.php para que nadie tome el turno mientras
+    // se comprueba, y verifica que ninguna otra cita activa se cruce con este horario.
+    $stmtBarbero = $pdo->prepare('SELECT id_usuario FROM usuarios WHERE id_usuario = ? FOR UPDATE');
+    $stmtBarbero->execute([$pago['id_barbero']]);
+
+    $stmtCruce = $pdo->prepare("
+        SELECT 1
+        FROM citas
+        WHERE id_barbero = ?
+          AND fecha = ?
+          AND id_cita <> ?
+          AND estado IN ('PENDIENTE', 'CONFIRMADA')
+          AND hora_inicio < ?
+          AND hora_fin > ?
+        LIMIT 1
+    ");
+    $stmtCruce->execute([
+        $pago['id_barbero'],
+        $pago['fecha'],
+        $pago['id_cita'],
+        $pago['hora_fin'],
+        $pago['hora_inicio'],
+    ]);
+    return $stmtCruce->fetchColumn() === false;
 }
 
 function wompiCrearNotificacion(

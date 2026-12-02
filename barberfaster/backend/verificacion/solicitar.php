@@ -59,6 +59,25 @@ if ($dniCliente !== '' || $nombreCliente !== '') {
     $contexto = ['dni_cliente' => $dniCliente, 'nombre_cliente' => $nombreCliente, 'cliente_nuevo' => !$cliente];
 }
 
+// Evita que alguien pida códigos sin parar (cada uno es un mensaje de WhatsApp pagado
+// y una molestia para el dueño del número): 1 por minuto y 5 por hora para cada
+// teléfono, y 20 por hora para cada conexión.
+require_once __DIR__ . '/../config/limite_intentos.php';
+$claveTelefonoMinuto = 'otp_min_' . $telefonoNormalizado;
+$claveTelefonoHora = 'otp_hora_' . $telefonoNormalizado;
+$claveIpOtp = 'otp_ip_' . ipCliente();
+$esperaOtp = max(
+    segundosHastaNuevoIntento($claveTelefonoMinuto, 1, 60),
+    segundosHastaNuevoIntento($claveTelefonoHora, 5, 3600),
+    segundosHastaNuevoIntento($claveIpOtp, 20, 3600)
+);
+if ($esperaOtp > 0) {
+    responder(429, false, 'Ya pediste varios códigos. Espera ' . textoEspera($esperaOtp) . ' antes de pedir otro.');
+}
+registrarIntento($claveTelefonoMinuto, 60);
+registrarIntento($claveTelefonoHora, 3600);
+registrarIntento($claveIpOtp, 3600);
+
 try {
     // Guarda el código con vencimiento y lo envía al proveedor WhatsApp.
     $codigo = generarCodigoOtp();

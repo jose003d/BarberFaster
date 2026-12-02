@@ -142,7 +142,7 @@ if ($method === 'GET') {
         } catch (Exception $e) {
             error_log('Error al convertir enlace de vista previa de Google Maps: ' . $e->getMessage());
             http_response_code(400);
-            echo json_encode(["status" => "error", "mensaje" => $e->getMessage()]);
+            echo json_encode(["status" => "error", "mensaje" => $e instanceof PDOException ? "No se pudo completar la operación. Inténtalo de nuevo." : $e->getMessage()]);
         }
         exit();
     }
@@ -182,7 +182,7 @@ if ($method === 'GET') {
         echo json_encode(["status" => "success", "data" => $data]);
     } catch (Exception $e) {
         // Si falla la consulta, devuelve el error.
-        echo json_encode(["status" => "error", "mensaje" => $e->getMessage()]);
+        echo json_encode(["status" => "error", "mensaje" => $e instanceof PDOException ? "No se pudo completar la operación. Inténtalo de nuevo." : $e->getMessage()]);
     }
     exit();
 }
@@ -273,7 +273,7 @@ if ($method === 'POST') {
         // Si falla la actualización, devuelve el error.
         error_log('Error al actualizar perfil de barbería: ' . $e->getMessage());
         http_response_code(400);
-        echo json_encode(["status" => "error", "mensaje" => $e->getMessage()]);
+        echo json_encode(["status" => "error", "mensaje" => $e instanceof PDOException ? "No se pudo completar la operación. Inténtalo de nuevo." : $e->getMessage()]);
     }
     exit();
 }

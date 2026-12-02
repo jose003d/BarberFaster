@@ -22,7 +22,28 @@ const minutesToTime = (minutes, includeSeconds = false) => {
   return `${hours}:${remainingMinutes}${includeSeconds ? ":00" : ""}`;
 };
 
-const getAppointmentTime = (appointment, field) => {
+// Fecha (YYYY-MM-DD) y minuto del día en America/Bogota para un instante dado.
+const getBogotaDateTime = (instant = new Date()) => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Bogota",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(instant)
+      .map(({ type, value }) => [type, value])
+  );
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+};
+
+const getAppointmentTime =(appointment, field) => {
   const value = appointment?.[field] ?? appointment?.[field === "hora_inicio" ? "start" : "end"];
   if (!value) return null;
   return String(value).split(/[T ]/).pop();
@@ -59,12 +80,11 @@ const getAvailableTimeSlots = ({
     }))
     .filter(({ start, end }) => start !== null && end !== null && end > start);
 
-  const dateIsToday = date === [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0"),
-  ].join("-");
-  const currentMinute = now.getHours() * 60 + now.getMinutes();
+  // Se usa la hora de Colombia, igual que el servidor, aunque el celular del
+  // cliente esté configurado en otra zona horaria.
+  const bogota = getBogotaDateTime(now);
+  const dateIsToday = date === bogota.date;
+  const currentMinute = bogota.minutes;
   const slots = [];
 
   for (let start = opening; start + durationMinutes <= closing; start += intervalMinutes) {
@@ -85,4 +105,4 @@ const getAvailableTimeSlots = ({
   return slots;
 };
 
-export { timeToMinutes, minutesToTime, getSlotIntervalMinutes, getAvailableTimeSlots };
+export { timeToMinutes, minutesToTime, getBogotaDateTime, getSlotIntervalMinutes, getAvailableTimeSlots };
