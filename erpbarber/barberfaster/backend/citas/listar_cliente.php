@@ -28,6 +28,28 @@ if ($cliente === false) {
     responder(401, false, 'La sesión venció o los datos no coinciden. Verifica nuevamente tu WhatsApp.');
 }
 
+// Mantenimiento: marca como atendidas las citas confirmadas del cliente que ya
+// terminaron, para que pueda calificarlas sin esperar a que el barbero abra su agenda.
+// Misma regla que listar_barbero_perfil.php. Si falla, se registra y el listado sigue.
+try {
+    $ahora = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
+    $actualizarVencidas = $pdo->prepare("
+        UPDATE citas
+        SET estado = 'COMPLETADA'
+        WHERE dni_cliente = ?
+          AND estado = 'CONFIRMADA'
+          AND NOT EXISTS (
+              SELECT 1
+              FROM wompi_pagos p
+              WHERE p.id_cita = citas.id_cita AND p.estado <> 'APPROVED'
+          )
+          AND CONCAT(fecha, ' ', hora_fin) <= ?
+    ");
+    $actualizarVencidas->execute([$cliente['dni'], $ahora->format('Y-m-d H:i:s')]);
+} catch (Throwable $errorMantenimiento) {
+    error_log('Citas del cliente: no se pudo actualizar el estado de las citas: ' . $errorMantenimiento->getMessage());
+}
+
 try {
     $stmt = $pdo->prepare("
         SELECT
