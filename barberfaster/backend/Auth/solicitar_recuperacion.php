@@ -5,7 +5,7 @@ header('Content-Type: application/json; charset=UTF-8');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/common.php';
-require_once __DIR__ . '/../config/correo.php';
+require_once __DIR__ . '/../config/plantillas_correo.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -100,12 +100,7 @@ try {
     ]);
     $pdo->commit();
 
-    $asunto = 'Código de recuperación de contraseña - BarberFaster';
-    $mensaje = "Tu código para restablecer la contraseña es: {$codigo}\n\n"
-        . "El código vence en 15 minutos y solo puede usarse una vez. "
-        . "Si no solicitaste este cambio, ignora este mensaje.";
-
-    if (!enviarCorreo($usuario['correo'], $asunto, $mensaje)) {
+    if (!enviarCorreoPlantilla($usuario['correo'], mensajeRecuperacionContrasena($codigo))) {
         $stmt = $pdo->prepare("
             DELETE FROM recuperacion_contrasena
             WHERE id_usuario = :id_usuario AND codigo_hash = :codigo_hash

@@ -6,7 +6,7 @@ header('Content-Type: application/json; charset=UTF-8');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth.php';
-require_once __DIR__ . '/../config/correo.php';
+require_once __DIR__ . '/../config/plantillas_correo.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -143,32 +143,24 @@ try {
     $host = preg_replace('/[^a-z0-9.:-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ''));
     $urlLogin = rtrim(configValor('APP_URL') ?? ($host !== '' ? 'https://' . $host : ''), '/') . '/login';
 
-    $asunto = 'Tu barbería fue aprobada - Datos de acceso a BarberFaster';
-    $mensajeCorreo = implode("\n", [
-        "Hola {$solicitud['nombre_admin']},",
-        '',
-        "¡Bienvenido a BarberFaster! Tu solicitud fue aprobada y la barbería \"{$solicitud['nombre_barberia']}\" ya está activa.",
-        '',
-        'DATOS PARA INICIAR SESIÓN',
-        "Ingresa en: {$urlLogin}",
-        "Usuario: {$solicitud['documento_admin']} (también puedes usar tu correo {$solicitud['correo_admin']})",
-        "Contraseña temporal: {$contrasenaTemporal}",
-        '',
-        'Al iniciar sesión por primera vez, el sistema te pedirá cambiar esta contraseña temporal por una propia.',
-        'Después podrás administrar tu barbería: personal, servicios, agenda y perfil del establecimiento.',
-        '',
-        'DATOS DE TU BARBERÍA',
-        "Nombre: {$solicitud['nombre_barberia']}",
-        "Dirección: {$solicitud['direccion']}",
-        "Ciudad: {$solicitud['ciudad']}",
-        "Teléfono: {$solicitud['telefono_barberia']}",
-        '',
-        'Si no solicitaste esta barbería, ignora este mensaje y contacta al equipo de BarberFaster.',
-    ]);
-
     $correoEnviado = false;
     try {
-        $correoEnviado = enviarCorreo($solicitud['correo_admin'], $asunto, $mensajeCorreo);
+        $correoEnviado = enviarCorreoPlantilla($solicitud['correo_admin'], mensajeBarberiaAprobada([
+            'nombre_admin' => (string) $solicitud['nombre_admin'],
+            'documento_admin' => (string) $solicitud['documento_admin'],
+            'correo_admin' => (string) $solicitud['correo_admin'],
+            'nombre_barberia' => (string) $solicitud['nombre_barberia'],
+            'direccion' => (string) $solicitud['direccion'],
+            'ciudad' => (string) $solicitud['ciudad'],
+            'telefono_barberia' => (string) $solicitud['telefono_barberia'],
+            'contrasena_temporal' => $contrasenaTemporal,
+            'url_login' => $urlLogin,
+            'id_solicitud' => (int) $solicitud['id_solicitud'],
+            'telefono_admin' => (string) ($solicitud['telefono_admin'] ?? ''),
+            'fecha_solicitud' => !empty($solicitud['creado_en'])
+                ? date('d/m/Y H:i', strtotime((string) $solicitud['creado_en']))
+                : '',
+        ]));
     } catch (Throwable $errorCorreo) {
         error_log('Correo de acceso de barbería aprobada: ' . $errorCorreo->getMessage());
     }
