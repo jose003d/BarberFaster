@@ -17,6 +17,7 @@ import { BarberoWorkspace } from "./features/barberos/pages/BarberoWorkspace.jsx
 import ClienteDashboard from "./features/clientes/pages/ClienteDashboard.jsx";
 import BarberiaDiscovery from "./features/barberias/pages/BarberiaDiscovery.jsx";
 import SolicitarBarberia from "./features/barberias/pages/SolicitarBarberia.jsx";
+import AyudaContextual from "./shared/components/AyudaContextual.jsx";
 
 function App() {
   // SUPERADMIN administra la PLATAFORMA (/superadmin/*). La operación de una barbería
@@ -107,6 +108,8 @@ function App() {
           />
           <Route path="/cliente" element={<ClienteDashboard />} />
         </Routes>
+        {/* Botón de ayuda presente en todas las páginas: reconoce la ruta y guía al usuario. */}
+        <AyudaContextual />
       </BrowserRouter>
     </>
   );
