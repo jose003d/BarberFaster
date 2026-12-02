@@ -8,10 +8,15 @@ import "./AyudaContextual.css";
 // Quita tildes y mayúsculas para que la búsqueda encuentre "cancelar" aunque escriban "Cancelár".
 const normalizar = (texto) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// Botón flotante de ayuda presente en todas las páginas. Reconoce la página
+// En la página principal la ayuda va dentro del navbar; en las demás, flotante abajo a la derecha.
+const RUTAS_CON_AYUDA_EN_NAVBAR = ["/", "/seleccionar-barberia"];
+
+// Botón «Necesito ayuda» presente en todas las páginas. Reconoce la página
 // actual (ruta y sección del panel) y muestra su guía paso a paso y sus preguntas frecuentes.
-export default function AyudaContextual() {
+// `enNavbar` lo dibuja como botón del navbar en lugar de flotante.
+export default function AyudaContextual({ enNavbar = false }) {
   const { pathname, search } = useLocation();
+  const ayudaVaEnNavbar = RUTAS_CON_AYUDA_EN_NAVBAR.includes(pathname.replace(/(.)\/+$/, "$1"));
   const guia = useMemo(() => obtenerGuia(pathname, search), [pathname, search]);
   const [abierta, setAbierta] = useState(false);
   const [consulta, setConsulta] = useState("");
@@ -46,19 +51,22 @@ export default function AyudaContextual() {
   const preguntas = guia.preguntas.filter((item) => coincide(item.pregunta, item.respuesta));
   const sinResultados = termino && pasos.length === 0 && preguntas.length === 0;
 
+  // El botón flotante no se muestra donde la ayuda ya está en el navbar.
+  if (!enNavbar && ayudaVaEnNavbar) return null;
+
   return (
     <>
       <button
         ref={botonRef}
         type="button"
-        className="ayuda-flotante"
+        className={enNavbar ? "ayuda-navbar" : "ayuda-flotante"}
         onClick={() => setAbierta(true)}
         aria-haspopup="dialog"
         aria-expanded={abierta}
-        aria-label={`Ayuda: ${guia.titulo}`}
+        aria-label={`Necesito ayuda: ${guia.titulo}`}
       >
         <FontAwesomeIcon icon={faCircleQuestion} aria-hidden="true" />
-        <span>Ayuda</span>
+        <span>Necesito ayuda</span>
       </button>
 
       {abierta && (

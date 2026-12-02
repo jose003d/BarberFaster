@@ -38,6 +38,46 @@
   outline-offset: 3px;
 }
 
+/* Versión del navbar de la página principal: se ve sobre cualquier color de la cabecera. */
+.ayuda-navbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--bf-black);
+  background: var(--bf-paper);
+  color: var(--bf-black);
+  font: inherit;
+  font-family: var(--font-ui, inherit);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--bf-black);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ayuda-navbar svg {
+  color: var(--bf-cyan-ink);
+  font-size: 1.1rem;
+}
+
+.ayuda-navbar:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--bf-black);
+}
+
+.ayuda-navbar:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--bf-black);
+}
+
+.ayuda-navbar:focus-visible {
+  outline: 3px solid var(--bf-orange);
+  outline-offset: 3px;
+}
+
 .ayuda-fondo {
   position: fixed;
   inset: 0;
@@ -246,6 +286,17 @@
     display: none;
   }
 
+  /* En el navbar del celular queda solo el ícono para que quepan los enlaces. */
+  .ayuda-navbar {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ayuda-navbar span {
+    display: none;
+  }
+
   .ayuda-panel {
     padding: 20px 18px 16px;
     box-shadow: 6px 6px 0 var(--bf-black);
@@ -253,13 +304,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ayuda-flotante {
+  .ayuda-flotante,
+  .ayuda-navbar {
     transition: none;
   }
 }
 
 @media print {
-  .ayuda-flotante {
+  .ayuda-flotante,
+  .ayuda-navbar {
     display: none;
   }
 }

@@ -16,6 +16,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { obtenerBarberias } from "../../../shared/services/api.js";
 import BarberiaBenefits from "../components/BarberiaBenefits.jsx";
+import AyudaContextual from "../../../shared/components/AyudaContextual.jsx";
 import logoBarberFaster from "../../../assets/logo-barberfaster.png";
 import heroVideo from "../../../assets/hero-barberfaster.mp4";
 import "./BarberiaDiscovery.css";
@@ -215,6 +216,7 @@ function BarberiaDiscovery() {
         <nav aria-label="Navegación principal">
           <a href="#barberias">Barberías</a>
           <Link to="/cliente">Mi perfil</Link>
+          <AyudaContextual enNavbar />
         </nav>
       </header>
 
