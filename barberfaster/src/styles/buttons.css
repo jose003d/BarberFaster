@@ -3,6 +3,10 @@
  * Rectos, con trazo petróleo. En reposo son cian; al pasar el puntero se
  * vuelven naranja y se levantan sobre una sombra petróleo desplazada.
  * Al presionarlos "bajan" sobre esa sombra.
+ *
+ * Relieve: en reposo todo botón descansa sobre un bloque petróleo de 4px,
+ * así se distingue de un campo o una tarjeta a primera vista. Al pasar sube
+ * 2px (la sombra crece a 6px) y al presionar se hunde hasta quedar plano.
  */
 #root :is(
   button:not(:disabled),
@@ -22,7 +26,7 @@
   border-radius: 0 !important;
   background: var(--bf-blue) !important;
   color: var(--bf-on-action) !important;
-  box-shadow: 0 0 0 var(--bf-blue) !important;
+  box-shadow: var(--btn-rest-shadow) !important;
   transform: translate(0, 0) !important;
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -50,8 +54,8 @@
   ):hover {
     background: var(--bf-orange) !important;
     color: var(--bf-on-action) !important;
-    box-shadow: var(--brand-shadow) !important;
-    transform: translate(calc(var(--brand-offset) * -1), calc(var(--brand-offset) * -1)) !important;
+    box-shadow: var(--btn-lift-shadow) !important;
+    transform: var(--btn-lift) !important;
   }
 }
 
@@ -68,8 +72,8 @@
   .business-benefits-cta > a
 ):active {
   background: var(--bf-orange) !important;
-  box-shadow: 0 0 0 var(--bf-blue) !important;
-  transform: translate(0, 0) !important;
+  box-shadow: 0 0 0 var(--bf-black) !important;
+  transform: var(--btn-press) !important;
   transition-duration: 60ms !important;
 }
 
@@ -98,8 +102,8 @@
   border: 2px solid var(--bf-black) !important;
   background: var(--bf-orange) !important;
   color: var(--bf-on-action) !important;
-  box-shadow: var(--brand-shadow) !important;
-  transform: translate(calc(var(--brand-offset) * -1), calc(var(--brand-offset) * -1)) !important;
+  box-shadow: var(--btn-lift-shadow) !important;
+  transform: var(--btn-lift) !important;
 }
 
 /* Enlaces con forma de botón (mostrar contraseña, "¿olvidaste…?"):
@@ -128,13 +132,13 @@
    levantada sobre su sombra azul (el logo) y al tocarla "baja". */
 @media (hover: none) {
   #root :is(button, a, input):is(.btn-primary, .is-primary):not(:disabled) {
-    box-shadow: var(--brand-shadow) !important;
+    box-shadow: var(--btn-rest-shadow) !important;
     transform: translate(0, 0) !important;
   }
 
   #root :is(button, a, input):is(.btn-primary, .is-primary):not(:disabled):active {
     box-shadow: 0 0 0 var(--bf-black) !important;
-    transform: translate(var(--brand-offset), var(--brand-offset)) !important;
+    transform: var(--btn-press) !important;
   }
 }
 
@@ -258,15 +262,15 @@
   #root :is(button, a, input):is(.btn-primary, .is-primary, .btn-quiet, .discovery-details-button, .discovery-detail-close):not(:disabled):hover {
     background: var(--bf-orange) !important;
     color: var(--bf-on-action) !important;
-    box-shadow: var(--brand-shadow) !important;
-    transform: translate(calc(var(--brand-offset) * -1), calc(var(--brand-offset) * -1)) !important;
+    box-shadow: var(--btn-lift-shadow) !important;
+    transform: var(--btn-lift) !important;
   }
 }
 
 #root :is(button, a, input):is(.btn-primary, .is-primary, .btn-quiet):not(:disabled):active {
   background: var(--bf-orange) !important;
   box-shadow: 0 0 0 var(--bf-black) !important;
-  transform: translate(0, 0) !important;
+  transform: var(--btn-press) !important;
 }
 
 /* Sobre la banda petróleo de la cabecera el botón blanco se mantiene legible. */
@@ -326,5 +330,36 @@
   #root .discovery-nav nav a.btn-sm.btn-sm {
     padding: 0 8px;
     font-size: 0.85rem;
+  }
+}
+
+/* ══ Relieve que hace resaltar los botones ══════════════════════════ */
+:root {
+  --btn-rest-shadow: 4px 4px 0 var(--bf-black);
+  --btn-lift-shadow: 6px 6px 0 var(--bf-black);
+  --btn-lift: translate(-2px, -2px);
+  --btn-press: translate(4px, 4px);
+}
+
+/* La acción principal pesa más: texto en negrita sobre el naranja. */
+#root :is(button, a, input):is(.btn-primary, .is-primary):not(:disabled) {
+  font-weight: 700 !important;
+}
+
+/* El foco con teclado muestra el mismo estado levantado que el puntero. */
+#root :is(button, a.btn, a.btn-primary, a.btn-quiet, input[type="submit"], input[type="button"]):not(:disabled):focus-visible {
+  box-shadow: var(--btn-lift-shadow) !important;
+  transform: var(--btn-lift) !important;
+}
+
+/* Las horas libres son opciones de una grilla, no acciones: descansan planas
+   para que la hora elegida (naranja y levantada) se distinga de inmediato. */
+#root .time-slot-button:not(.selected):not(:disabled):not(:hover):not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root :is(button, a, input):not(:disabled) {
+    transform: none !important;
   }
 }

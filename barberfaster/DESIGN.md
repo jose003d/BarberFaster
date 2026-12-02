@@ -249,8 +249,9 @@ Rectos, con trazo y un gesto físico claro.
 - **Quiet:** blanco con trazo (`.btn-quiet`) para navegación y acciones secundarias: menú de la cabecera, «Volver», «Cambiar barbería», «Anterior», cancelar y cerrar. Los enlaces que llevan a otra página usan esta misma clase y se ven como botón.
 - **Compacto:** `.btn-sm` (44px de alto) en cabeceras y barras.
 - **Ayuda:** botón blanco compacto; en el menú de la portada dice «Ayuda» y en el resto de páginas es un cuadrado flotante de 44px solo con el ícono.
-- **Hover / Focus:** pasa a naranja y sube 4px sobre la sombra de marca (fondo 160ms, sombra y desplazamiento 280ms, `--ease-out`). Foco con contorno petróleo de 3px separado 3px.
-- **Active:** baja a su lugar en 60ms.
+- **Reposo:** todo botón descansa sobre un bloque petróleo de 4px (`--btn-rest-shadow`), así se distingue de un campo o una tarjeta. La acción principal va además en negrita. Las horas libres de la grilla son la excepción: descansan planas.
+- **Hover / Focus:** pasa a naranja, sube 2px y la sombra crece a 6px (`--btn-lift-shadow`); el foco con teclado muestra el mismo estado. Contorno petróleo de 3px separado 3px.
+- **Active:** se hunde 4px hasta quedar plano sobre su sombra, en 60ms.
 - **Disabled:** superficie gris clara, trazo de filete, texto #767676, sin sombra.
 - **Link:** subrayado de 2px sin caja, mínimo 44px de alto; el subrayado se vuelve naranja al pasar.
 
