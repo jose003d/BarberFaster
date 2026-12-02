@@ -299,7 +299,7 @@
 }
 
 .agenda-vivo-estado.is-confirmada { background: var(--bf-cyan-wash); }
-.agenda-vivo-estado.is-pendiente { background: #fff4d6; }
+.agenda-vivo-estado.is-pendiente { background: var(--bf-warning-wash); }
 .agenda-vivo-estado.is-completada { background: var(--bf-surface); color: var(--bf-muted); }
 .agenda-vivo-estado.is-cancelada { background: var(--bf-surface); color: var(--bf-danger); }
 
@@ -337,7 +337,7 @@
   background: var(--bf-orange);
   color: var(--bf-on-action);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 

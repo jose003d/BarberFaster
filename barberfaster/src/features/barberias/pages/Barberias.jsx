@@ -194,10 +194,10 @@ function Barberias({ mostrarTodas = false }) {
                         <img
                           src={`${BASE_URL}/uploads/${b.fotos}`}
                           alt={b.nombre}
-                          style={{ width: "80px", height: "60px", objectFit: "cover", borderRadius: "4px" }}
+                          style={{ width: "80px", height: "60px", objectFit: "cover", borderRadius: 0 }}
                         />
                       ) : (
-                        <span style={{ color: "#999" }}>Sin foto</span>
+                        <span style={{ color: "var(--bf-disabled)" }}>Sin foto</span>
                       )}
                     </td>
                     <td>{b.nombre}</td>

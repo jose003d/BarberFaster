@@ -18,7 +18,14 @@ colors:
   bf-surface: "#f3f7f7"
   bf-line: "#d3dcdc"
   bf-success: "#1f7a3a"
+  bf-success-wash: "#e9f6ee"
   bf-danger: "#c0271b"
+  bf-danger-wash: "#fdeceb"
+  bf-danger-line: "#f3c2bd"
+  bf-warning: "#8a5a00"
+  bf-warning-wash: "#fff4d6"
+  bf-star: "#ec9b00"
+  bf-disabled: "#767676"
 typography:
   display:
     fontFamily: "Satoshi, system-ui, sans-serif"

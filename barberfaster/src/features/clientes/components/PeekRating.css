@@ -1,8 +1,8 @@
 .peek-rating {
-  --pr-active: #f5b400;
-  --pr-idle: #52525b;
-  --pr-tip: #27272a;
-  --pr-tip-text: #f5f5f5;
+  --pr-active: var(--bf-star);
+  --pr-idle: var(--bf-muted);
+  --pr-tip: var(--bf-text);
+  --pr-tip-text: var(--bf-surface);
   --pr-size: 28px;
   --pr-gap: 6px;
   --pr-room: 31px;
@@ -106,7 +106,7 @@
   line-height: 1;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: 3px 3px 0 var(--bf-black);
   opacity: 0;
   pointer-events: none;
   transition:

@@ -531,7 +531,7 @@ export default function ClienteDashboard() {
                               value={Number(cita.calificacion)}
                               count={5}
                               shape="star"
-                              activeColor="#ec9b00"
+                              activeColor="var(--bf-star)"
                               idleColor="#d3dcdc"
                               size={24}
                               lift={0}

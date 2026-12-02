@@ -4,7 +4,7 @@
   margin: 0 auto;
   overflow: hidden;
   border: 2px solid var(--bauhaus-ink);
-  border-radius: 2px;
+  border-radius: 0;
   background: #fff;
   box-shadow: 4px 4px 0 var(--bauhaus-cyan);
 }
@@ -42,7 +42,7 @@
   left: 50%;
   width: max-content;
   max-width: 120px;
-  color: #646b70;
+  color: var(--bf-muted);
   font-family: var(--font-ui);
   font-size: 0.78rem;
   font-weight: 600;
@@ -64,10 +64,10 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 2px solid #c9ccce;
+  border: 2px solid var(--bf-line);
   border-radius: 50%;
   background: #fff;
-  color: #646b70;
+  color: var(--bf-muted);
   font-family: var(--font-ui);
   font-weight: 700;
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
@@ -96,8 +96,8 @@
   flex: 1;
   margin: 0 10px;
   overflow: hidden;
-  border-radius: 3px;
-  background: #dedfe0;
+  border-radius: 0;
+  background: var(--bf-line);
 }
 
 .booking-stepper-connector span {
@@ -136,7 +136,7 @@
   min-height: 42px;
   padding: 9px 16px;
   border: 2px solid var(--bauhaus-ink);
-  border-radius: 2px;
+  border-radius: 0;
   color: var(--bauhaus-ink);
   cursor: pointer;
   font: inherit;
@@ -150,7 +150,7 @@
 }
 
 .booking-stepper-back:hover {
-  background: #f1f3f3;
+  background: var(--bf-surface);
 }
 
 .booking-stepper-next {
@@ -164,9 +164,9 @@
 }
 
 .booking-stepper-next:disabled {
-  border-color: #aeb2b4;
-  background: #e5e5e7;
-  color: #6b7280;
+  border-color: var(--bauhaus-gray);
+  background: var(--bf-line);
+  color: var(--bf-muted);
   cursor: not-allowed;
 }
 
@@ -195,7 +195,7 @@
   }
 
   .booking-stepper-label {
-    font-size: 0.7rem;
+    font-size: 0.72rem;
   }
 
   .booking-stepper-content {

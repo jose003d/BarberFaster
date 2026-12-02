@@ -32,7 +32,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border: 2px solid var(--bauhaus-ink, #393939);
+  border: 2px solid var(--bauhaus-ink, var(--bf-muted));
   border-radius: 0;
   background: var(--bauhaus-cyan-light, #dff7f6);
   box-shadow: 4px 4px 0 var(--bauhaus-cyan, #2bcfce);
@@ -42,8 +42,8 @@
 }
 
 .pc-card-wrapper:hover .pc-card {
-  border-color: var(--bauhaus-ink, #393939);
-  box-shadow: 5px 5px 0 var(--bauhaus-orange, #ec4d25);
+  border-color: var(--bauhaus-ink, var(--bf-muted));
+  box-shadow: 5px 5px 0 var(--bauhaus-orange, var(--bf-orange));
 }
 
 .pc-inside,
@@ -111,14 +111,14 @@
   width: 132px;
   height: 132px;
   place-items: center;
-  border: 2px solid var(--bauhaus-ink, #393939);
+  border: 2px solid var(--bauhaus-ink, var(--bf-muted));
   border-radius: 0;
   background: var(--bauhaus-cyan, #2bcfce);
-  color: var(--bauhaus-ink, #393939);
+  color: var(--bauhaus-ink, var(--bf-muted));
   font-family: var(--font-ui);
   font-size: 3rem;
   font-weight: 600;
-  box-shadow: 5px 5px 0 var(--bauhaus-orange, #ec4d25);
+  box-shadow: 5px 5px 0 var(--bauhaus-orange, var(--bf-orange));
 }
 
 /* Datos del profesional y botón de contacto en la base de la tarjeta. */
@@ -133,7 +133,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  border-top: 2px solid var(--bauhaus-ink, #393939);
+  border-top: 2px solid var(--bauhaus-ink, var(--bf-muted));
   border-radius: 0;
   background: var(--bauhaus-cyan-light, #dff7f6);
 }
@@ -152,10 +152,10 @@
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  border: 2px solid var(--bauhaus-ink, #393939);
+  border: 2px solid var(--bauhaus-ink, var(--bf-muted));
   border-radius: 0;
   background: var(--bauhaus-cyan, #2bcfce);
-  color: var(--bauhaus-ink, #393939);
+  color: var(--bauhaus-ink, var(--bf-muted));
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -172,7 +172,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  color: #9b5b00;
+  color: var(--bf-warning);
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -181,7 +181,7 @@
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
-  color: #9b5b00;
+  color: var(--bf-warning);
 }
 
 .pc-user-text {
@@ -194,7 +194,7 @@
 .pc-name,
 .pc-specialty {
   overflow: hidden;
-  color: var(--bauhaus-ink, #393939);
+  color: var(--bauhaus-ink, var(--bf-muted));
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.2;
@@ -203,7 +203,7 @@
 }
 
 .pc-specialty {
-  color: #565d5d;
+  color: var(--bf-muted);
   font-size: 0.78rem;
   font-weight: 500;
 }
@@ -217,10 +217,10 @@
 .pc-contact-btn {
   flex: 0 0 auto;
   padding: 9px 11px;
-  border: 2px solid var(--bauhaus-ink, #393939);
+  border: 2px solid var(--bauhaus-ink, var(--bf-muted));
   border-radius: 0;
   background: var(--bauhaus-cyan, #2bcfce);
-  color: var(--bauhaus-ink, #253536);
+  color: var(--bauhaus-ink, var(--bf-text));
   cursor: pointer;
   font: inherit;
   font-size: 0.72rem;
@@ -230,12 +230,12 @@
 
 .pc-contact-btn:hover {
   transform: translate(-1px, -1px);
-  background: var(--bauhaus-orange, #ec4d25);
-  box-shadow: 2px 2px 0 var(--bauhaus-ink, #393939);
+  background: var(--bauhaus-orange, var(--bf-orange));
+  box-shadow: 2px 2px 0 var(--bauhaus-ink, var(--bf-muted));
 }
 
 .pc-contact-btn:focus-visible {
-  outline: 3px solid var(--bauhaus-orange, #ec4d25);
+  outline: 3px solid var(--bauhaus-orange, var(--bf-orange));
   outline-offset: 2px;
 }
 
@@ -251,7 +251,7 @@
 
   .pc-contact-btn {
     padding: 8px 9px;
-    font-size: 0.68rem;
+    font-size: 0.72rem;
   }
 }
 

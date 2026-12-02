@@ -1,7 +1,7 @@
 /* Métricas del negocio. Esquinas rectas y trazos petróleo (DESIGN.md); las marcas de datos
-   usan un solo cian de la marca (#11a3a2), validado contra el fondo blanco. */
+   usan un solo cian de la marca (var(--bf-cyan-ink)), validado contra el fondo blanco. */
 .metricas {
-  --metricas-dato: #11a3a2;
+  --metricas-dato: var(--bf-cyan-ink);
   --metricas-dato-activo: var(--bf-cyan-ink);
 }
 

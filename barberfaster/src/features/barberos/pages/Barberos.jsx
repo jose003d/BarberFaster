@@ -589,15 +589,15 @@ function Barberos() {
             <div className="barberos-service-form-grid">
               <div>
                 <label style={{ fontSize: "0.85rem", color: "var(--bauhaus-ink)" }}>Nombre del Servicio</label>
-                <input type="text" value={formServicio.nombre} onChange={(e) => setFormServicio({ ...formServicio, nombre: e.target.value })} placeholder="Ej. Corte y Barba" required style={{ width: "100%", padding: "8px", background: "#fff", border: "1px solid var(--bauhaus-gray)", color: "var(--bauhaus-ink)", borderRadius: "2px" }} />
+                <input type="text" value={formServicio.nombre} onChange={(e) => setFormServicio({ ...formServicio, nombre: e.target.value })} placeholder="Ej. Corte y Barba" required style={{ width: "100%", padding: "8px", background: "#fff", border: "1px solid var(--bauhaus-gray)", color: "var(--bauhaus-ink)", borderRadius: 0 }} />
               </div>
               <div>
                 <label style={{ fontSize: "0.85rem", color: "var(--bauhaus-ink)" }}>Precio ($)</label>
-                <input type="number" value={formServicio.precio} onChange={(e) => setFormServicio({ ...formServicio, precio: e.target.value })} required style={{ width: "100%", padding: "8px", background: "#fff", border: "1px solid var(--bauhaus-gray)", color: "var(--bauhaus-ink)", borderRadius: "2px" }} />
+                <input type="number" value={formServicio.precio} onChange={(e) => setFormServicio({ ...formServicio, precio: e.target.value })} required style={{ width: "100%", padding: "8px", background: "#fff", border: "1px solid var(--bauhaus-gray)", color: "var(--bauhaus-ink)", borderRadius: 0 }} />
               </div>
               <div>
                 <label style={{ fontSize: "0.85rem", color: "var(--bauhaus-ink)" }}>Duración (min)</label>
-                <input type="number" value={formServicio.duracion_minutos} onChange={(e) => setFormServicio({ ...formServicio, duracion_minutos: e.target.value })} required style={{ width: "100%", padding: "8px", background: "#fff", border: "1px solid var(--bauhaus-gray)", color: "var(--bauhaus-ink)", borderRadius: "2px" }} />
+                <input type="number" value={formServicio.duracion_minutos} onChange={(e) => setFormServicio({ ...formServicio, duracion_minutos: e.target.value })} required style={{ width: "100%", padding: "8px", background: "#fff", border: "1px solid var(--bauhaus-gray)", color: "var(--bauhaus-ink)", borderRadius: 0 }} />
               </div>
             </div>
             <div className="barberos-modal-actions">

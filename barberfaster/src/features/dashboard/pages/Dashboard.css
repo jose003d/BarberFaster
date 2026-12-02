@@ -56,12 +56,12 @@
 
 .dashboard-message.success {
   background: var(--bauhaus-cyan-light);
-  color: #115e59;
+  color: var(--bf-cyan-ink);
 }
 
 .dashboard-message.error {
-  background: #fff0eb;
-  color: #a83217;
+  background: var(--bf-orange-wash);
+  color: var(--bf-orange-ink);
 }
 
 .dashboard-panel {
@@ -148,7 +148,7 @@
 }
 
 .dashboard-metric-card > span {
-  color: #54565a;
+  color: var(--bf-muted);
   font-family: var(--font-ui);
   font-size: 0.78rem;
   font-weight: 600;
@@ -248,7 +248,7 @@
   gap: 14px;
   padding: 12px;
   border: 1px solid var(--bauhaus-neutral);
-  background: #fafafa;
+  background: var(--bf-surface);
 }
 
 .dashboard-appointment > div {
@@ -279,12 +279,12 @@
   background: var(--bauhaus-cyan-light);
   color: var(--bauhaus-ink) !important;
   font-family: var(--font-ui);
-  font-size: 0.66rem !important;
+  font-size: 0.72rem !important;
   font-weight: 700;
 }
 
 .dashboard-appointment-status.cancelada {
-  background: #fff0eb;
+  background: var(--bf-orange-wash);
 }
 
 .dashboard-history {
@@ -379,7 +379,7 @@
   color: var(--bauhaus-ink);
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -494,7 +494,7 @@
 
 .dashboard-field input::placeholder,
 .dashboard-field textarea::placeholder {
-  color: #77777b;
+  color: var(--bf-muted);
   font-family: var(--font-body);
   font-size: 0.88rem;
 }
@@ -527,8 +527,8 @@
 }
 
 .dashboard-map-preview-status.error {
-  border-color: #a83217;
-  color: #a83217;
+  border-color: var(--bf-orange-ink);
+  color: var(--bf-orange-ink);
 }
 
 .dashboard-form-actions {

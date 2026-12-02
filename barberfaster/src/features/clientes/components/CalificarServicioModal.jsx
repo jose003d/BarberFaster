@@ -62,7 +62,7 @@ export default function CalificarServicioModal({ cita, guardando, onEnviar, onCe
             count={5}
             shape="star"
             labels={["Mala", "Regular", "Buena", "Muy buena", "Excelente"]}
-            activeColor="#ec9b00"
+            activeColor="var(--bf-star)"
             idleColor="#d3dcdc"
             size={40}
             lift={7}

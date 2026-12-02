@@ -133,7 +133,7 @@ function Clientes() {
       {/* Encabezado con acciones */}
       <div className="heading-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: "1.6rem", color: "#222" }}>Gestión de Clientes</h2>
+          <h2 style={{ margin: 0, fontSize: "1.6rem", color: "var(--bf-text)" }}>Gestión de Clientes</h2>
         </div>
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <button className="btn-secondary" onClick={() => setMostrarPapelera((prev) => !prev)}>
@@ -194,7 +194,7 @@ function Clientes() {
       ) : fetchError ? (
         <p className="status error">{fetchError}</p>
       ) : (
-        <div style={{ background: "#fff", borderRadius: "8px", boxShadow: "0 2px 10px rgba(0,0,0,0.06)", overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: 0, border: "2px solid var(--bf-black)", overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
               <tr style={{ background: "var(--bauhaus-ink)", color: "var(--bauhaus-paper)" }}>
@@ -208,7 +208,7 @@ function Clientes() {
             <tbody>
               {clientesFiltrados.length === 0 ? (
                 <tr>
-                  <td colSpan="5" style={{ padding: "20px", textAlign: "center", color: "#666" }}>
+                  <td colSpan="5" style={{ padding: "20px", textAlign: "center", color: "var(--bf-muted)" }}>
                     {busquedaCliente.trim()
                       ? "No se encontraron clientes con ese nombre o documento."
                       : mostrarPapelera
@@ -220,11 +220,11 @@ function Clientes() {
                 clientesFiltrados.map((c, idx) => {
                   const esInactivo = String(c.estado).trim().toUpperCase() === "INACTIVO";
                   return (
-                    <tr key={`${c.dni || idx}`} style={{ borderBottom: "1px solid #eee" }}>
+                    <tr key={`${c.dni || idx}`} style={{ borderBottom: "1px solid var(--bf-line)" }}>
                       <td style={{ padding: "12px 16px" }}>{c.dni || "-"}</td>
                       <td style={{ padding: "12px 16px", fontWeight: "500" }}>{c.nombre}</td>
-                      <td style={{ padding: "12px 16px", color: "#555" }}>{c.apellido || "-"}</td>
-                      <td style={{ padding: "12px 16px", color: "#555" }}>{c.telefono || "-"}</td>
+                      <td style={{ padding: "12px 16px", color: "var(--bf-muted)" }}>{c.apellido || "-"}</td>
+                      <td style={{ padding: "12px 16px", color: "var(--bf-muted)" }}>{c.telefono || "-"}</td>
                       <td className="table-actions-cell" style={{ padding: "12px 16px" }}>
                         <div className="table-actions">
                         <button className="btn-secondary table-action-icon" onClick={() => handleEditar(c)} title="Editar">

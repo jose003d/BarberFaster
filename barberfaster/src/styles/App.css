@@ -98,7 +98,7 @@ body {
   padding: 10px 12px;
   box-sizing: border-box;
   border-radius: 0;
-  color: #eeeeef;
+  color: var(--bf-line);
   font-family: var(--font-ui);
   font-size: 0.95rem;
   font-weight: 700;
@@ -152,7 +152,7 @@ body {
   overflow: hidden;
   padding: 12px 12px 5px;
   color: var(--bauhaus-gray);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -329,7 +329,7 @@ body {
 
 .eyebrow {
   color: var(--bf-blue-ink);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -380,8 +380,8 @@ body {
   white-space: nowrap;
 }
 
-.metric-status.positive { color: #15803d; }
-.metric-status.negative { color: #dc2626; }
+.metric-status.positive { color: var(--bf-success); }
+.metric-status.negative { color: var(--bf-danger); }
 
 .metric-sparkline {
   display: block;
@@ -503,10 +503,10 @@ textarea:focus-visible {
   width: 100%;
   max-width: 460px;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bf-line);
   border-radius: var(--radius);
   padding: 32px;
-  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+  box-shadow: 14px 14px 0 var(--bf-black);
 }
 
 .login-page {
@@ -595,7 +595,7 @@ textarea:focus-visible {
 }
 
 .login-field input::placeholder {
-  color: #6b6b6b;
+  color: var(--bf-disabled);
 }
 
 .login-password-control {
@@ -662,12 +662,12 @@ textarea:focus-visible {
 }
 
 .login-notice {
-  background: #edf8f0;
+  background: var(--bf-success-wash);
   color: var(--bf-success);
 }
 
 .login-error {
-  background: #fdeceb;
+  background: var(--bf-danger-wash);
   color: var(--bf-danger);
 }
 
@@ -678,7 +678,7 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(14, 59, 64, 0.62);
 }
 
 .usuario-modal {
@@ -765,7 +765,7 @@ textarea:focus-visible {
 .usuarios-table th,
 .usuarios-table td {
   padding: 12px 14px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--bf-line);
 }
 
 .usuarios-table th {
@@ -899,11 +899,11 @@ textarea:focus-visible {
 }
 
 .password-change-message.error {
-  color: #a32116;
+  color: var(--bf-danger);
 }
 
 .password-change-message.success {
-  color: #176b3a;
+  color: var(--bf-success);
 }
 
 .barber-request-page {
@@ -1031,12 +1031,12 @@ textarea:focus-visible {
 }
 
 .barber-request-message.error {
-  background: #fdeceb;
+  background: var(--bf-danger-wash);
   color: var(--bf-danger);
 }
 
 .barber-request-message.success {
-  background: #edf8f0;
+  background: var(--bf-success-wash);
   color: var(--bf-success);
 }
 
@@ -1077,8 +1077,8 @@ textarea:focus-visible {
   gap: 8px;
   margin: 18px 0;
   padding: 16px;
-  border: 1px solid #176b3a;
-  background: #effaf2;
+  border: 1px solid var(--bf-success);
+  background: var(--bf-success-wash);
   overflow-wrap: anywhere;
 }
 
@@ -1113,12 +1113,12 @@ textarea:focus-visible {
 
 .auth-brand h1 {
   font-size: 1.35rem;
-  color: #111827;
+  color: var(--bf-text);
   margin-bottom: 3px;
 }
 
 .auth-brand p {
-  color: #6b7280;
+  color: var(--bf-muted);
   font-size: 0.95rem;
 }
 
@@ -1137,16 +1137,16 @@ textarea:focus-visible {
 .field-group label {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--bf-muted);
 }
 
 .field-group input {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--bf-line);
   border-radius: 0;
   padding: 12px 14px;
   font: inherit;
   background: #ffffff;
-  color: #111827;
+  color: var(--bf-text);
 }
 
 .auth-btn {
@@ -1158,18 +1158,18 @@ textarea:focus-visible {
   margin-top: 18px;
   padding: 12px 14px;
   border-radius: 0;
-  background: #f9fafb;
-  border: 1px dashed #d1d5db;
+  background: var(--bf-surface);
+  border: 1px dashed var(--bf-line);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #4b5563;
+  color: var(--bf-muted);
   font-size: 0.92rem;
 }
 
 .auth-hint p {
   font-weight: 700;
-  color: #111827;
+  color: var(--bf-text);
 }
 
 /* ── Profile professional ── */
@@ -1184,7 +1184,7 @@ textarea:focus-visible {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--bf-line);
 }
 
 .profile-avatar-box {
@@ -1200,7 +1200,7 @@ textarea:focus-visible {
   object-fit: cover;
   border-radius: 50%;
   border: 3px solid var(--bauhaus-cyan);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: none;
 }
 
 /* Avatar alternativo y presentación de las citas del perfil de barbero. */
@@ -1262,12 +1262,12 @@ textarea:focus-visible {
 
 .profile-summary h3 {
   font-size: 1.35rem;
-  color: #111827;
+  color: var(--bf-text);
   margin-bottom: 4px;
 }
 
 .profile-summary p {
-  color: #6b7280;
+  color: var(--bf-muted);
   margin-bottom: 8px;
 }
 
@@ -1281,12 +1281,12 @@ textarea:focus-visible {
 .profile-form-grid .field-group input,
 .field-group textarea,
 .field-group input {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--bf-line);
   border-radius: 0;
   padding: 12px 14px;
   font: inherit;
   background: #ffffff;
-  color: #111827;
+  color: var(--bf-text);
 }
 
 .profile-actions {
@@ -1298,15 +1298,15 @@ textarea:focus-visible {
 .schedule-card {
   margin-top: 24px;
   padding: 20px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bf-line);
   border-radius: 0;
   margin: 0 0 6px;
-  color: #111827;
+  color: var(--bf-text);
 }
 
 .schedule-header p {
   margin: 0;
-  color: #6b7280;
+  color: var(--bf-muted);
 }
 
 .days-grid {
@@ -1317,9 +1317,9 @@ textarea:focus-visible {
 }
 
 .day-chip {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--bf-line);
   background: #ffffff;
-  color: #374151;
+  color: var(--bf-muted);
   border-radius: 0;
   padding: 8px 12px;
   cursor: pointer;
@@ -1339,12 +1339,12 @@ textarea:focus-visible {
 }
 
 .field-group select {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--bf-line);
   border-radius: 0;
   padding: 12px 14px;
   font: inherit;
   background: #ffffff;
-  color: #111827;
+  color: var(--bf-text);
 }
 
 /* ── Buttons ── */
@@ -1445,8 +1445,8 @@ button,
   font-size: 0.95rem;
 }
 
-.status.error  { color: #b42318; }
-.status.success { color: #167447; }
+.status.error  { color: var(--bf-danger); }
+.status.success { color: var(--bf-success); }
 
 /* ── Table ── */
 .table-wrapper {
@@ -1500,7 +1500,7 @@ tbody tr:hover {
 .modal-backdrop-custom {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(14, 59, 64, 0.62);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1510,7 +1510,7 @@ tbody tr:hover {
 .modal-content-custom {
   background: #ffffff;
   border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.15);
+  box-shadow: 10px 10px 0 var(--bf-black);
   max-width: 500px;
   width: 90%;
   max-height: 90vh;
@@ -1522,7 +1522,7 @@ tbody tr:hover {
 .modal-content-custom h3 {
   margin: 0 0 20px;
   font-size: 1.3rem;
-  color: #111827;
+  color: var(--bf-text);
 }
 
 .modal-actions {

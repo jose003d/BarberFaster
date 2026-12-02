@@ -91,7 +91,7 @@
   margin: 0 0 10px;
   color: var(--accent-dark);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -204,13 +204,13 @@
 }
 
 .client-profile-message.error {
-  color: #a22618;
-  background: #fff1ed;
+  color: var(--bf-danger);
+  background: var(--bf-orange-wash);
 }
 
 .client-profile-message.success {
-  color: #147d47;
-  background: #ecfff4;
+  color: var(--bf-success);
+  background: var(--bf-success-wash);
 }
 
 .client-profile-heading,
@@ -246,7 +246,7 @@
 .client-details-card span {
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -321,7 +321,7 @@
   padding: 4px 7px;
   border: 1px solid var(--bauhaus-ink);
   font-family: var(--font-ui);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -362,7 +362,7 @@
 .client-cancel-button {
   min-height: 40px;
   padding: 8px;
-  font-size: 0.66rem;
+  font-size: 0.72rem;
 }
 
 .client-cancel-button {
@@ -373,7 +373,7 @@
 
 .client-discard-button {
   border: 2px solid var(--bauhaus-ink);
-  background: #e8e8e8;
+  background: var(--bf-line);
   color: var(--bauhaus-ink);
 }
 
@@ -444,7 +444,7 @@
 }
 
 .client-rating-result .peek-rating {
-  color: #ec9b00;
+  color: var(--bf-star);
 }
 
 .client-rating-result strong {
@@ -455,7 +455,7 @@
 .client-rating-submit {
   width: fit-content;
   min-height: 40px;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .client-empty-state {
@@ -486,7 +486,7 @@
 
   .client-profile-nav nav a,
   .client-profile-nav nav button {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
   }
 
   .client-profile-nav nav .client-profile-nav-back,
@@ -494,7 +494,7 @@
     width: 112px;
     min-height: 36px;
     padding-inline: 6px;
-    font-size: 0.64rem;
+    font-size: 0.72rem;
   }
 
   .client-profile-content {
@@ -538,7 +538,7 @@
 
   .client-rating-submit {
     padding: 6px !important;
-    font-size: 0.58rem;
+    font-size: 0.72rem;
   }
 }
 

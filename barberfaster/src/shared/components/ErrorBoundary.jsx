@@ -36,7 +36,7 @@ class ErrorBoundary extends React.Component {
         <div style={{ padding: 40 }}>
           <h2>Se produjo un error en la aplicación</h2>
           {/* Mensaje del error */}
-          <p style={{ color: '#b91c1c' }}>
+          <p style={{ color: 'var(--bf-danger)' }}>
             {String(this.state.error?.message || this.state.error)}
           </p>
           {/* Stack del componente donde ocurrió el error */}
@@ -44,7 +44,7 @@ class ErrorBoundary extends React.Component {
             whiteSpace: 'pre-wrap',
             background: '#11182710',
             padding: 12,
-            borderRadius: 8,
+            borderRadius: 0,
             overflowX: 'auto'
           }}>
             {this.state.info?.componentStack || ''}

@@ -34,7 +34,7 @@ function ConfirmModal({
         </div>
 
         {/* Mensaje principal */}
-        <p style={{ marginTop: 12, color: "#4b5563", lineHeight: 1.6 }}>
+        <p style={{ marginTop: 12, color: "var(--bf-muted)", lineHeight: 1.6 }}>
           {message}
         </p>
 

@@ -76,7 +76,7 @@ export const BarberiaModal = ({ isOpen, onClose, barberiaEditar, onSuccess }) =>
       left: 0,
       width: '100vw',
       height: '100vh',
-      backgroundColor: 'rgba(0, 0, 0, 0.65)',
+      backgroundColor: 'rgba(14, 59, 64, 0.62)',
       backdropFilter: 'blur(3px)',
       display: 'flex',
       justifyContent: 'center',
@@ -91,76 +91,77 @@ export const BarberiaModal = ({ isOpen, onClose, barberiaEditar, onSuccess }) =>
           width: 100%;
           padding: 10px 14px;
           background-color: #ffffff;
-          border: 1px solid #cdcdcf;
-          color: #393939;
-          border-radius: 2px;
+          border: 2px solid var(--bf-black);
+          color: var(--bf-text);
+          border-radius: 0;
           font-size: 0.95rem;
           box-sizing: border-box;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s;
         }
         .erp-modal-input:focus {
-          border-color: #147d7d;
-          box-shadow: 0 0 0 3px rgba(43, 207, 206, 0.32);
+          border-color: var(--bf-cyan-ink);
+          box-shadow: 4px 4px 0 var(--bf-cyan);
         }
       `}</style>
 
       <div style={{
         backgroundColor: '#ffffff',
         padding: '30px',
-        borderRadius: '12px',
+        borderRadius: 0,
         width: '100%',
         maxWidth: '480px',
-        boxShadow: '0 12px 32px rgba(0,0,0,0.3)',
+        border: '3px solid var(--bf-black)',
+        boxShadow: '10px 10px 0 var(--bf-black)',
         boxSizing: 'border-box',
         animation: 'scaleUpModal 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards'
       }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid #eee', paddingBottom: '12px' }}>
-          <h3 style={{ margin: 0, color: '#393939', fontSize: '1.25rem', fontWeight: '400' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--bf-line)', paddingBottom: '12px' }}>
+          <h3 style={{ margin: 0, color: 'var(--bf-black)', fontSize: '1.35rem', fontWeight: '800', letterSpacing: '-0.02em' }}>
             {barberiaEditar ? 'Editar Barbería' : 'Registrar Barbería'}
           </h3>
-          <button type="button" onClick={onClose} style={{ background: 'transparent', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: '#888' }}>✕</button>
+          <button type="button" onClick={onClose} style={{ background: 'transparent', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: 'var(--bf-muted)' }}>✕</button>
         </div>
 
-        {error && <div style={{ color: '#d9534f', marginBottom: '15px', fontSize: '0.9rem', background: '#fdf7f7', padding: '10px', borderRadius: '6px', border: '1px solid #f5c6cb' }}>{error}</div>}
+        {error && <div style={{ color: 'var(--bf-danger)', marginBottom: '15px', fontSize: '0.9rem', background: 'var(--bf-danger-wash)', padding: '10px', borderRadius: 0, border: '1px solid var(--bf-danger-line)' }}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: '14px' }}>
-            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#444', fontSize: '0.85rem' }}>Nombre del Local:</label>
+            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Nombre del Local:</label>
             <input type="text" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} placeholder="Ej: BarberFaster Central" required className="erp-modal-input" />
           </div>
 
           <div style={{ display: 'flex', gap: '12px', marginBottom: '14px' }}>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#444', fontSize: '0.85rem' }}>Ciudad:</label>
+              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Ciudad:</label>
               <input type="text" value={form.ciudad} onChange={e => setForm({ ...form, ciudad: e.target.value })} placeholder="Ej: Sonsón" className="erp-modal-input" />
             </div>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#444', fontSize: '0.85rem' }}>Teléfono:</label>
+              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Teléfono:</label>
               <input type="tel" maxLength={20} value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} placeholder="Contacto" className="erp-modal-input" />
             </div>
           </div>
 
           <div style={{ marginBottom: '14px' }}>
-            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#444', fontSize: '0.85rem' }}>Dirección:</label>
+            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Dirección:</label>
             <input type="text" value={form.direccion} onChange={e => setForm({ ...form, direccion: e.target.value })} placeholder="Ubicación física" className="erp-modal-input" />
           </div>
 
           {/* ASIGNACIÓN DE HORARIOS */}
           <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#444', fontSize: '0.85rem' }}>Hora de Apertura:</label>
+              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Hora de Apertura:</label>
               <input type="time" value={form.hora_apertura} onChange={e => setForm({ ...form, hora_apertura: e.target.value })} required className="erp-modal-input" />
             </div>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: '#444', fontSize: '0.85rem' }}>Hora de Cierre:</label>
+              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Hora de Cierre:</label>
               <input type="time" value={form.hora_cierre} onChange={e => setForm({ ...form, hora_cierre: e.target.value })} required className="erp-modal-input" />
             </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-            <button type="button" onClick={onClose} disabled={loading} style={{ padding: '10px 18px', background: '#e4e4e4', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '500' }}>Cancelar</button>
-            <button type="submit" disabled={loading} style={{ padding: '10px 20px', background: '#2bcfce', color: '#393939', border: '2px solid #393939', borderRadius: '2px', cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-ui)' }}>
+            <button type="button" onClick={onClose} disabled={loading} style={{ padding: '10px 18px', background: 'var(--bf-paper)', color: 'var(--bf-on-action)', border: '2px solid var(--bf-black)', borderRadius: 0, cursor: 'pointer', fontWeight: '500' }}>Cancelar</button>
+            <button type="submit" disabled={loading} style={{ padding: '10px 20px', background: '#2bcfce', color: 'var(--bf-on-action)', border: '2px solid var(--bf-black)', borderRadius: 0, cursor: 'pointer', fontWeight: '600', fontFamily: 'var(--font-ui)' }}>
               {loading ? 'Guardando...' : (barberiaEditar ? 'Guardar Cambios' : 'Registrar')}
             </button>
           </div>

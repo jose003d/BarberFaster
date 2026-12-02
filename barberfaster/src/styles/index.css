@@ -91,7 +91,16 @@
   --bf-surface: #f3f7f7;
   --bf-line: #d3dcdc;
   --bf-success: #1f7a3a;
+  --bf-success-wash: #e9f6ee;
   --bf-danger: #c0271b;
+  --bf-danger-wash: #fdeceb;
+  --bf-danger-line: #f3c2bd;
+  /* Aviso y calificación: ámbar cálido de la familia del naranja. */
+  --bf-warning: #8a5a00;
+  --bf-warning-wash: #fff4d6;
+  --bf-star: #ec9b00;
+  /* Texto deshabilitado: el gris más claro que aún cumple AA sobre blanco. */
+  --bf-disabled: #767676;
 
   /* Titulares: grotesca en peso negro, firme y legible. */
   --font-display: "Satoshi", system-ui, sans-serif;
@@ -142,7 +151,7 @@
   --border: var(--bf-line);
   --accent: var(--bf-blue);
   --accent-dark: var(--bf-blue-ink);
-  --shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+  --shadow: var(--brand-shadow);
   --radius: 0px;
   --radius-sm: 0px;
 
