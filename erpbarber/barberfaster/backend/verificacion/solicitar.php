@@ -23,17 +23,6 @@ if ($telefono === '') {
     responder(400, false, 'El número de teléfono es obligatorio.');
 }
 
-// Si la pantalla autorrellenó el teléfono oculto (••••••4567), se usa el número
-// registrado para esa cédula. El código llega al dueño real del número.
-$telefonoEnviado = $telefono;
-$telefonoOculto = telefonoEstaOculto($telefono);
-if ($telefonoOculto) {
-    $telefono = resolverTelefonoOculto($telefono, $dniCliente) ?? '';
-    if ($telefono === '') {
-        responder(422, false, 'No encontramos ese teléfono para esta cédula. Escribe tu número completo.');
-    }
-}
-
 $telefonoNormalizado = normalizarTelefono($telefono);
 if (!telefonoValido($telefono)) {
     responder(422, false, 'El número de teléfono no es válido. Usa formato internacional o celular colombiano.');
@@ -64,7 +53,7 @@ if ($dniCliente !== '' || $nombreCliente !== '') {
     // a administradores y barberos: su cuenta de trabajo (usuarios) es aparte y
     // también pueden reservar como clientes.
     if ($cliente && normalizarTelefono((string)$cliente['telefono']) !== $telefonoNormalizado) {
-        responder(422, false, 'Esta cédula está registrada con otro teléfono (' . ocultarTelefono((string)$cliente['telefono']) . '). Usa ese número o pide ayuda a la barbería.');
+        responder(422, false, 'El DNI y el teléfono deben coincidir con los datos registrados en tu perfil.');
     }
 
     $contexto = ['dni_cliente' => $dniCliente, 'nombre_cliente' => $nombreCliente, 'cliente_nuevo' => !$cliente];
@@ -118,7 +107,6 @@ if ($resultado['ok'] !== true) {
 }
 
 responder(200, true, 'Código enviado correctamente.', [
-    // Nunca se devuelve el número completo si la pantalla solo conocía el oculto.
-    'telefono' => $telefonoOculto ? $telefonoEnviado : $telefonoNormalizado,
+    'telefono' => $telefonoNormalizado,
     'expira_en' => time() + 300,
 ]);

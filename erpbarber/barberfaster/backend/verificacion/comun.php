@@ -71,46 +71,6 @@ function longitudCaracteres(string $texto): int
 }
 
 // Convierte formatos de teléfono a la representación internacional colombiana.
-// Teléfono oculto que la búsqueda por cédula entrega para autorrellenar la reserva:
-// "••••••4567". Así el cliente reconoce su número sin que nadie más pueda leerlo.
-function ocultarTelefono(string $telefono): string
-{
-    $digitos = preg_replace('/\D+/', '', $telefono) ?? '';
-    return strlen($digitos) >= 4 ? '••••••' . substr($digitos, -4) : '';
-}
-
-function telefonoEstaOculto(string $telefono): bool
-{
-    return str_contains($telefono, '•');
-}
-
-// Si el navegador envía el teléfono oculto, devuelve el número completo registrado
-// para esa cédula (normalizado). Devuelve null si la cédula no existe o los 4 últimos
-// dígitos no coinciden. Si el teléfono no está oculto, lo devuelve tal cual.
-function resolverTelefonoOculto(string $telefono, string $dni): ?string
-{
-    if (!telefonoEstaOculto($telefono)) {
-        return $telefono;
-    }
-    if (!preg_match('/^(?:\+?57)?•{6}(\d{4})$/u', trim($telefono), $partes) || $dni === '') {
-        return null;
-    }
-
-    global $pdo;
-    if (!$pdo instanceof PDO) {
-        // Con "global $pdo" la conexión que crea database.php queda disponible aquí.
-        require_once __DIR__ . '/../config/database.php';
-    }
-    $stmt = $pdo->prepare('SELECT telefono FROM clientes WHERE dni = ?');
-    $stmt->execute([$dni]);
-    $registrado = $stmt->fetchColumn();
-    if (!is_string($registrado) || $registrado === '') {
-        return null;
-    }
-    $digitos = preg_replace('/\D+/', '', $registrado) ?? '';
-    return substr($digitos, -4) === $partes[1] ? normalizarTelefono($registrado) : null;
-}
-
 function normalizarTelefono(string $telefono): string
 {
     $telefono = preg_replace('/\D+/', '', $telefono) ?? '';
@@ -290,10 +250,6 @@ function obtenerClienteAutenticado(PDO $pdo, ?string $tokenAlternativo = null): 
     $stmt->execute([$sesion['dni']]);
     $cliente = $stmt->fetch();
     if (!$cliente) {
-        return false;
-    }
-    // La sesión solo vale si se creó con el teléfono que hoy tiene registrado la cédula.
-    if (normalizarTelefono((string)$cliente['telefono']) !== normalizarTelefono((string)$sesion['telefono'])) {
         return false;
     }
 
