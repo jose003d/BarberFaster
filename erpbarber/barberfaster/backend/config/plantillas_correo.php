@@ -163,6 +163,73 @@ if (!function_exists('mensajeBarberiaAprobada')) {
     }
 }
 
+if (!function_exists('mensajeSolicitudNoAprobada')) {
+    /**
+     * Aviso al solicitante de por qué su barbería no pudo aprobarse.
+     * Solo explica el problema con los datos que él mismo envió: nunca dice
+     * a qué cuenta, rol o barbería pertenecen el documento o el correo.
+     *
+     * @param array{nombre_admin:string, nombre_barberia:string, id_solicitud:int,
+     *   url_solicitud:string, url_login:string} $d
+     * @param string $motivo DOCUMENTO_REGISTRADO | CORREO_REGISTRADO
+     */
+    function mensajeSolicitudNoAprobada(array $d, string $motivo): array
+    {
+        $explicaciones = [
+            'DOCUMENTO_REGISTRADO' => [
+                'parrafo' => 'El documento de identidad que indicaste para el administrador ya está asociado a una cuenta en BarberFaster, y cada documento solo puede tener una cuenta.',
+                'pasos' => [
+                    'Si ya tienes una cuenta en BarberFaster, contacta al equipo de BarberFaster para revisar cómo vincular tu barbería.',
+                    'Si el documento quedó mal escrito, envía una nueva solicitud con el número correcto.',
+                ],
+            ],
+            'CORREO_REGISTRADO' => [
+                'parrafo' => 'El correo electrónico que indicaste para el administrador ya está asociado a una cuenta en BarberFaster, y cada correo solo puede tener una cuenta.',
+                'pasos' => [
+                    'Envía una nueva solicitud usando un correo electrónico diferente para el administrador.',
+                    'Si olvidaste la contraseña de tu cuenta, puedes recuperarla desde la pantalla de inicio de sesión.',
+                ],
+            ],
+        ];
+        $explicacion = $explicaciones[$motivo] ?? [
+            'parrafo' => 'Algunos de los datos del administrador no pudieron validarse.',
+            'pasos' => ['Revisa la información y envía una nueva solicitud.'],
+        ];
+
+        $contenido = [
+            'etiqueta' => 'Solicitud no aprobada',
+            'titulo' => 'Hola, ' . $d['nombre_admin'],
+            'parrafos' => [
+                'Revisamos tu solicitud para unir la barbería "' . $d['nombre_barberia'] . '" a BarberFaster, pero por ahora no pudimos aprobarla.',
+                $explicacion['parrafo'],
+            ],
+            'bloques' => [
+                ['titulo' => 'Qué puedes hacer', 'datos' => array_combine(
+                    array_map(static fn ($i) => 'Opción ' . ($i + 1), array_keys($explicacion['pasos'])),
+                    $explicacion['pasos']
+                )],
+                ['titulo' => 'Tu solicitud', 'datos' => [
+                    'Número' => '#' . $d['id_solicitud'],
+                    'Barbería' => $d['nombre_barberia'],
+                    'Fecha de revisión' => fechaColombia(),
+                ]],
+            ],
+            'boton' => ['texto' => 'Enviar una nueva solicitud', 'url' => $d['url_solicitud']],
+            'notas' => [
+                'Por seguridad no compartimos información de otras cuentas.',
+                'Si no enviaste esta solicitud, ignora este mensaje.',
+            ],
+        ];
+
+        return [
+            'asunto' => 'Tu solicitud de barbería necesita una corrección - BarberFaster',
+            'texto' => textoPlanoCorreo($contenido),
+            'html' => htmlCorreo($contenido),
+            'adjuntos' => [],
+        ];
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Diseño
 // ---------------------------------------------------------------------------

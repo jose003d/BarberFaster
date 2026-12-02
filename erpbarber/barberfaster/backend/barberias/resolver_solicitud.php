@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=UTF-8');
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/plantillas_correo.php';
+require_once __DIR__ . '/motivos_solicitud.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -72,24 +73,16 @@ try {
         exit();
     }
 
-    $stmtDuplicado = $pdo->prepare("
-        SELECT documento, correo
-        FROM usuarios
-        WHERE documento = :documento OR correo = :correo
-        LIMIT 1
-    ");
-    $stmtDuplicado->execute([
-        ':documento' => $solicitud['documento_admin'],
-        ':correo' => $solicitud['correo_admin'],
-    ]);
-    $duplicado = $stmtDuplicado->fetch();
-    if ($duplicado) {
-        $mensaje = $duplicado['documento'] === $solicitud['documento_admin']
-            ? 'El documento del administrador ya pertenece a una cuenta.'
-            : 'El correo del administrador ya pertenece a una cuenta.';
+    $motivo = motivoConflictoSolicitud($pdo, $solicitud);
+    if ($motivo !== null) {
         $pdo->rollBack();
         http_response_code(409);
-        echo json_encode(['status' => 'error', 'mensaje' => $mensaje]);
+        echo json_encode([
+            'status' => 'error',
+            'mensaje' => MENSAJES_MOTIVO_SOLICITUD[$motivo],
+            'codigo' => $motivo,
+            'notificable' => true,
+        ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
