@@ -848,11 +848,13 @@ export default function Agenda({ reservaPublica = false }) {
                 className={String(barberoSeleccionado?.id_barbero || barberoSeleccionado?.id) === String(b.id_barbero || b.id) ? 'selected' : ''}
                 name={[b.nombre || b.nombre_barbero, b.apellido].filter(Boolean).join(' ')}
                 title={b.especialidad || 'Especialista en barbería'}
-                contactText="Ver perfil"
+                contactText="Agendar"
+                secondaryText="Ver perfil"
                 avatarUrl={obtenerUrlFotoBarbero(b.foto)}
                 rating={Number(b.calificacion_promedio)}
                 ratingCount={Number(b.cantidad_calificaciones)}
-                onContactClick={() => setBarberoDetalle(b)}
+                onContactClick={() => seleccionarBarberoYAvanzar(b)}
+                onSecondaryClick={() => setBarberoDetalle(b)}
               />
             ))}
           </div>

@@ -21,6 +21,8 @@ export default function ProfileCard({
   showUserInfo = true,
   enableTilt = true,
   onContactClick,
+  secondaryText = '',
+  onSecondaryClick,
   behindGlowColor = 'rgba(43, 207, 206, 0.38)',
   innerGradient = 'linear-gradient(145deg, #dff7f6 0%, #b8eeee 100%)',
   className = '',
@@ -119,14 +121,26 @@ export default function ProfileCard({
                     <span className="pc-specialty">{title || 'Especialista en barbería'}</span>
                   </div>
                 </div>
-                <button
-                  className="pc-contact-btn btn-primary"
-                  onClick={onContactClick}
-                  type="button"
-                  aria-label={`${contactText}: ${cardName}`}
-                >
-                  {contactText}
-                </button>
+                <div className="pc-actions">
+                  <button
+                    className="pc-contact-btn btn-primary"
+                    onClick={onContactClick}
+                    type="button"
+                    aria-label={`${contactText}: ${cardName}`}
+                  >
+                    {contactText}
+                  </button>
+                  {secondaryText && onSecondaryClick && (
+                    <button
+                      className="pc-contact-btn pc-secondary-btn btn-secondary"
+                      onClick={onSecondaryClick}
+                      type="button"
+                      aria-label={`${secondaryText}: ${cardName}`}
+                    >
+                      {secondaryText}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>

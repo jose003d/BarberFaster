@@ -2657,6 +2657,35 @@
   .agenda-page--fija .pc-card-shell { height: 290px; }
 }
 .agenda-page--fija .pc-mini-rating { justify-self: start; justify-content: flex-start; }
+
+/* Dos acciones: "Ver perfil" y "Agendar" comparten la última fila a todo el ancho. */
+.agenda-page--fija .pc-card-wrapper { --pc-footer-h: 176px; }
+.agenda-page--fija .pc-user-info { grid-template-rows: auto auto auto; row-gap: 8px; }
+.agenda-page--fija .pc-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.agenda-page--fija .pc-actions .pc-contact-btn {
+  grid-column: auto;
+  grid-row: auto;
+  min-width: 0;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#root .agenda-page--fija .pc-actions .pc-secondary-btn:not(:disabled) {
+  background: var(--bf-paper);
+  color: var(--bf-text);
+}
+#root .agenda-page--fija .pc-actions .pc-secondary-btn:not(:disabled):hover {
+  background: var(--bf-paper);
+}
+.agenda-page--fija .barber-profile-grid .pc-card-shell { height: clamp(300px, calc(100dvh - 300px), 360px); }
+@media (max-width: 600px) {
+  .agenda-page--fija .barber-profile-grid .pc-card-shell { height: 320px; }
+}
 .agenda-page--fija .pc-avatar-content { display: grid; place-items: center; }
 .agenda-page--fija .pc-avatar-placeholder { display: grid; place-items: center; }
 @media (max-width: 600px) {

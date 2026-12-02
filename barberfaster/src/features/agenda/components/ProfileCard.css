@@ -208,6 +208,12 @@
   font-weight: 500;
 }
 
+/* Acciones de la tarjeta: ver perfil y agendar directo. */
+.pc-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .pc-contact-btn {
   flex: 0 0 auto;
   padding: 9px 11px;
