@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPenToSquare, faTrashCan, faScissors, faPlus, faBan } from "@fortawesome/free-solid-svg-icons";
+import { faPenToSquare, faTrashCan, faScissors, faPlus, faBan, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import ConfirmModal from "../../../shared/components/ConfirmModal.jsx";
 import {
   crearUsuario,
@@ -59,9 +58,10 @@ function BarberosModal({ title, onClose, children }) {
 
 // Gestiona barberos y catálogo de servicios para la barbería activa.
 function Barberos() {
-  const navigate = useNavigate();
   // Mantiene datos, formularios, asignaciones y estado de los diferentes modales.
   const [barberos, setBarberos] = useState([]);
+  const [barberosInactivos, setBarberosInactivos] = useState([]);
+  const [mostrarInactivos, setMostrarInactivos] = useState(false);
   const [serviciosCatalogo, setServiciosCatalogo] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -104,18 +104,24 @@ function Barberos() {
       const idBarberia = obtenerBarberiaActivaId();
 
       const listaUsuarios = await obtenerUsuarios(idBarberia);
+      const aBarbero = (usuario) => ({
+        ...usuario,
+        id_barbero: usuario.id_usuario,
+        email: usuario.correo,
+        es_administrador: usuario.rol === "ADMINISTRADOR",
+      });
       setBarberos(
         listaUsuarios
           .filter((usuario) => usuario.estado === "ACTIVO" && (
             usuario.rol === "BARBERO"
             || (usuario.rol === "ADMINISTRADOR" && Number(usuario.atiende_clientes) === 1)
           ))
-          .map((usuario) => ({
-            ...usuario,
-            id_barbero: usuario.id_usuario,
-            email: usuario.correo,
-            es_administrador: usuario.rol === "ADMINISTRADOR",
-          }))
+          .map(aBarbero)
+      );
+      setBarberosInactivos(
+        listaUsuarios
+          .filter((usuario) => usuario.estado === "INACTIVO" && usuario.rol === "BARBERO")
+          .map(aBarbero)
       );
 
       if (esAdministrador) {
@@ -230,8 +236,21 @@ function Barberos() {
   const eliminarBarbero = async (idUsuario) => {
     try {
       await desactivarUsuario(idUsuario);
-      setBarberos((current) => current.filter((barbero) => barbero.id_usuario !== idUsuario));
-      setSuccessMessage("Barbero desactivado correctamente.");
+      await cargarDatosIniciales();
+      setSuccessMessage("Barbero desactivado. Puedes reactivarlo desde «Ver inactivos».");
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (error) {
+      setFetchError(error.message);
+    }
+  };
+
+  // desactivaru.php alterna el estado, así que también sirve para reactivar.
+  const reactivarBarbero = async (barbero) => {
+    setFetchError(null);
+    try {
+      await desactivarUsuario(barbero.id_usuario);
+      await cargarDatosIniciales();
+      setSuccessMessage(`${barbero.nombre} vuelve a estar activo.`);
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (error) {
       setFetchError(error.message);
@@ -256,18 +275,6 @@ function Barberos() {
   };
 
   const agregarBarbero = () => {
-    let rol = null;
-    try {
-      rol = JSON.parse(localStorage.getItem("user") || "null")?.rol || null;
-    } catch (error) {
-      console.error("No se pudo leer el rol de la sesión:", error);
-    }
-
-    if (rol === "SUPERADMIN") {
-      navigate("/usuarios");
-      return;
-    }
-
     setBarberoSeleccionado(null);
     setFormBarbero({ ...EMPTY_BARBER_FORM });
     setIsModalBarberoOpen(true);
@@ -371,9 +378,9 @@ function Barberos() {
 
       <ConfirmModal
         isOpen={confirmModal.open}
-        title="Confirmar eliminación"
-        message="¿Estás seguro de eliminar este barbero?"
-        confirmText="Sí, eliminar"
+        title="Desactivar barbero"
+        message={`¿Desactivar a "${confirmModal.item?.nombre}"? Ya no podrá entrar ni recibir reservas. Podrás reactivarlo desde «Ver inactivos».`}
+        confirmText="Sí, desactivar"
         cancelText="Cancelar"
         onConfirm={confirmarEliminarBarbero}
         onCancel={() => setConfirmModal({ open: false, item: null })}
@@ -385,9 +392,14 @@ function Barberos() {
           <h2>Gestión de Personal</h2>
           <p className="page-description">Barberos registrados en este local.</p>
         </div>
-        <button className="btn" type="button" onClick={agregarBarbero}>
-          + Agregar barbero
-        </button>
+        <div className="table-actions">
+          <button className="btn-secondary" type="button" onClick={() => setMostrarInactivos((v) => !v)}>
+            {mostrarInactivos ? "Ver activos" : `Ver inactivos (${barberosInactivos.length})`}
+          </button>
+          <button className="btn" type="button" onClick={agregarBarbero}>
+            + Agregar barbero
+          </button>
+        </div>
       </div>
 
       {esAdministrador && (
@@ -412,20 +424,42 @@ function Barberos() {
               <th>ID</th>
               <th>Nombre</th>
               <th>Correo electrónico</th>
+              <th>Teléfono</th>
               <th>Acciones de Gestión</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="4">Cargando datos...</td></tr>
+              <tr><td colSpan="5">Cargando datos...</td></tr>
+            ) : mostrarInactivos ? (
+              barberosInactivos.length === 0 ? (
+                <tr><td colSpan="5">No hay barberos inactivos.</td></tr>
+              ) : (
+                barberosInactivos.map((b) => (
+                  <tr key={b.id_barbero}>
+                    <td>{b.id_barbero}</td>
+                    <td>{b.nombre}</td>
+                    <td>{b.correo}</td>
+                    <td>{b.telefono || "—"}</td>
+                    <td className="table-actions-cell">
+                      <div className="table-actions">
+                        <button className="btn-secondary" type="button" onClick={() => reactivarBarbero(b)} title="Reactivar barbero">
+                          <FontAwesomeIcon icon={faRotateLeft} /> Reactivar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )
             ) : barberos.length === 0 ? (
-              <tr><td colSpan="4">No hay barberos registrados.</td></tr>
+              <tr><td colSpan="5">No hay barberos registrados.</td></tr>
             ) : (
               barberos.map((b) => (
                 <tr key={b.id_barbero}>
                   <td>{b.id_barbero}</td>
                   <td>{b.nombre}{b.es_administrador && <span className="staff-admin-badge">Tú · administrador</span>}</td>
                   <td>{b.correo}</td>
+                  <td>{b.telefono || "—"}</td>
                   <td className="table-actions-cell">
                     <div className="table-actions">
                     <button className="btn-secondary" onClick={() => abrirGestionServicios(b)} title="Asignar Servicios del Catálogo">
@@ -444,7 +478,7 @@ function Barberos() {
                     }} title="Editar Barbero">
                       <FontAwesomeIcon icon={faPenToSquare} />
                     </button>
-                    <button className="btn-secondary table-action-icon" onClick={() => setConfirmModal({ open: true, item: b })} title="Eliminar Barbero">
+                    <button className="btn-secondary table-action-icon" onClick={() => setConfirmModal({ open: true, item: b })} title="Desactivar barbero">
                       <FontAwesomeIcon icon={faTrashCan} />
                     </button>
                     </>)}

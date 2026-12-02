@@ -6,7 +6,6 @@ import { ES_HOST_SUPERADMIN } from "./features/auth/auth.js";
 import DashboardLayout from "./shared/layouts/DashboardLayout.jsx";
 import Barberias from "./features/barberias/pages/Barberias.jsx";
 import Barberos from "./features/barberos/pages/Barberos.jsx";
-import Usuarios from "./features/usuarios/pages/Usuarios.jsx";
 import Profile from "./features/auth/pages/Profile.jsx";
 import Agenda from "./features/agenda/pages/Agenda.jsx";
 import Dashboard from "./features/dashboard/pages/Dashboard.jsx";
@@ -65,14 +64,8 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/usuarios"
-            element={
-              <ProtectedRoute roles={administrativeRoles}>
-                <DashboardLayout><Usuarios /></DashboardLayout>
-              </ProtectedRoute>
-            }
-          />
+          {/* «Usuarios» se fusionó con «Personal». */}
+          <Route path="/usuarios" element={<Navigate to="/personal" replace />} />
           <Route
             path="/perfil"
             element={

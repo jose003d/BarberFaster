@@ -5,7 +5,6 @@ import logoBarberFaster from "../../assets/logo-barberfaster.png";
 import { cerrarSesion } from "../../features/auth/auth.js";
 import {
   faUsers,
-  faUserGroup,
   faCalendarDays,
   faGaugeHigh,
   faStore,
@@ -88,7 +87,6 @@ function Sidebar() {
       : [
           { label: "Métricas", to: "/dashboard?section=metricas", icon: faGaugeHigh, section: "metricas" },
           { label: "Personal", to: "/personal", icon: faUsers },
-          { label: "Usuarios", to: "/usuarios", icon: faUserGroup },
           { label: "Agenda", to: "/dashboard?section=agenda", icon: faCalendarDays, section: "agenda" },
           { label: "Establecimiento", to: "/dashboard?section=perfil", icon: faStore, section: "perfil" },
           { label: "Pagos en línea", to: "/dashboard?section=pagos", icon: faCreditCard, section: "pagos" },

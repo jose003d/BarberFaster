@@ -160,22 +160,8 @@ const GUIAS = {
       { pregunta: "Un barbero no aparece al reservar", respuesta: "Revisa que tenga al menos un servicio asignado con el botón de servicios de su fila." },
       { pregunta: "¿Con qué entra el barbero la primera vez?", respuesta: "Con su documento o correo, y su número de documento como contraseña. El sistema le pedirá crear una nueva." },
       { pregunta: "¿Qué pasa si desactivo un servicio?", respuesta: "Deja de ofrecerse para nuevas reservas. Las citas que ya estaban reservadas no se pierden." },
-      { pregunta: "¿Cómo edito o elimino a un barbero?", respuesta: "Usa los íconos de editar (lápiz) o eliminar (papelera) en la fila del barbero." },
-    ],
-  },
-
-  usuarios: {
-    titulo: "Usuarios de la barbería",
-    resumen: "Administra las cuentas de acceso de tu barbería: barberos y administradores.",
-    pasos: [
-      { titulo: "Agrega personal", texto: "Pulsa «+ Agregar personal», llena sus datos y elige el rol: Barbero o Administrador." },
-      { titulo: "Edita sus datos", texto: "Pulsa el ícono de editar en la fila de la persona para cambiar su nombre, correo, teléfono o rol." },
-      { titulo: "Desactiva o reactiva", texto: "Con el botón de estado desactivas a alguien que ya no trabaja contigo. Usa «Ver inactivos» para encontrarlo y reactivarlo." },
-    ],
-    preguntas: [
-      { pregunta: "¿Qué diferencia hay entre Barbero y Administrador?", respuesta: "El barbero solo ve su agenda y su perfil. El administrador maneja todo: métricas, personal, agenda, establecimiento y pagos." },
-      { pregunta: "Desactivé a alguien por error", respuesta: "Pulsa «Ver inactivos», búscalo y pulsa el botón para reactivarlo." },
-      { pregunta: "¿Para qué está la página «Personal»?", respuesta: "En «Personal» asignas los servicios que hace cada barbero. Aquí solo manejas las cuentas de acceso." },
+      { pregunta: "¿Cómo edito o desactivo a un barbero?", respuesta: "Usa los íconos de editar (lápiz) o desactivar (papelera) en la fila del barbero." },
+      { pregunta: "Desactivé a un barbero por error", respuesta: "Pulsa «Ver inactivos», búscalo y pulsa «Reactivar»." },
     ],
   },
 
@@ -308,7 +294,6 @@ export function obtenerGuia(pathname, search) {
     "/reservar": "reservar",
     "/agenda": "agendaAdmin",
     "/personal": "personal",
-    "/usuarios": "usuarios",
     "/perfil": "cuenta",
     "/cambiar-contrasena": "cuenta",
     "/barbero": "barbero",
