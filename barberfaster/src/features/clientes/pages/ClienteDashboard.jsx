@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { buscarClientePorDni } from "../../../shared/services/api.js";
 import PeekRating from "../components/PeekRating.jsx";
 import ReprogramarCita from "../components/ReprogramarCita.jsx";
+import CalificarServicioModal from "../components/CalificarServicioModal.jsx";
 import "./ClienteDashboard.css";
 import logoBarberFaster from "../../../assets/logo-barberfaster.png";
 import {
@@ -19,6 +20,29 @@ import {
 import { BASE_URL } from "../../../shared/services/api.js";
 const CLIENT_SESSION_KEY = "barberfaster_cliente_session";
 const CLIENT_SESSION_EXPIRY_KEY = "barberfaster_cliente_session_expira_en";
+const CALIFICACIONES_OMITIDAS_KEY = "barberfaster_calificaciones_omitidas";
+
+// Citas cuya ventana de calificación el cliente cerró con "Ahora no": no se le vuelve
+// a abrir sola, pero sigue teniendo el botón "Calificar servicio" en la tarjeta.
+function leerOmitidas() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CALIFICACIONES_OMITIDAS_KEY) || "[]");
+    return Array.isArray(lista) ? lista.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarOmitida(idCita) {
+  const lista = leerOmitidas();
+  if (!lista.includes(String(idCita))) {
+    localStorage.setItem(CALIFICACIONES_OMITIDAS_KEY, JSON.stringify([...lista, String(idCita)].slice(-50)));
+  }
+}
+
+function pendienteDeCalificar(cita) {
+  return Boolean(cita.calificable) && !cita.calificacion;
+}
 
 async function leerRespuesta(response) {
   const data = await response.json();
@@ -64,8 +88,8 @@ export default function ClienteDashboard() {
   const [codigoEnviado, setCodigoEnviado] = useState(false);
   const [cliente, setCliente] = useState(null);
   const [citas, setCitas] = useState([]);
-  const [calificaciones, setCalificaciones] = useState({});
   const [calificandoCita, setCalificandoCita] = useState(null);
+  const [citaPorCalificar, setCitaPorCalificar] = useState(null);
   const [token, setToken] = useState("");
   const [sesionExpiraEn, setSesionExpiraEn] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -86,11 +110,11 @@ export default function ClienteDashboard() {
       setCliente(perfil.cliente);
       setSesionExpiraEn(Number(perfil.sesion_expira_en));
       setCitas(historial.datos || []);
-      setCalificaciones(Object.fromEntries(
-        (historial.datos || [])
-          .filter((cita) => cita.calificacion)
-          .map((cita) => [cita.id_cita, Number(cita.calificacion)])
-      ));
+      // Al entrar, ofrece calificar la cita terminada más reciente que falte.
+      const omitidas = leerOmitidas();
+      setCitaPorCalificar((historial.datos || []).find(
+        (cita) => pendienteDeCalificar(cita) && !omitidas.includes(String(cita.id_cita))
+      ) || null);
       localStorage.setItem(CLIENT_SESSION_KEY, sesion);
       localStorage.setItem(CLIENT_SESSION_EXPIRY_KEY, String(perfil.sesion_expira_en));
       setNombre("");
@@ -105,7 +129,7 @@ export default function ClienteDashboard() {
       setCliente(null);
       setSesionExpiraEn(null);
       setCitas([]);
-      setCalificaciones({});
+      setCitaPorCalificar(null);
       setError(loadError.message || "No se pudo cargar el perfil del cliente.");
     } finally {
       setCargando(false);
@@ -252,7 +276,7 @@ export default function ClienteDashboard() {
     setCliente(null);
     setSesionExpiraEn(null);
     setCitas([]);
-    setCalificaciones({});
+    setCitaPorCalificar(null);
     setError("");
     setAviso("");
   };
@@ -291,14 +315,18 @@ export default function ClienteDashboard() {
     }
   };
 
-  const calificarBarbero = async (event, idCita) => {
-    event.preventDefault();
+  const cerrarCalificacion = useCallback(() => {
+    setCitaPorCalificar((actual) => {
+      if (actual) guardarOmitida(actual.id_cita);
+      return null;
+    });
+  }, []);
+
+  const calificarBarbero = async (idCita, calificacion) => {
     setError("");
     setAviso("");
-
-    const calificacion = Number(calificaciones[idCita]);
     if (!Number.isInteger(calificacion) || calificacion < 1 || calificacion > 5) {
-      setError("Selecciona de 1 a 5 estrellas para calificar al barbero.");
+      setError("Selecciona de 1 a 5 estrellas para calificar el servicio.");
       return;
     }
 
@@ -308,7 +336,7 @@ export default function ClienteDashboard() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `******`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           id_cita: idCita,
@@ -318,10 +346,12 @@ export default function ClienteDashboard() {
       });
       const data = await leerRespuesta(response);
       setCitas((actuales) => actuales.map((cita) => (
-        cita.id_cita === idCita ? { ...cita, calificacion } : cita
+        cita.id_cita === idCita ? { ...cita, calificacion, calificable: false } : cita
       )));
+      setCitaPorCalificar(null);
       setAviso(data.mensaje || "Gracias por calificar a tu barbero.");
     } catch (ratingError) {
+      setCitaPorCalificar(null);
       setError(ratingError.message || "No se pudo guardar la calificación.");
     } finally {
       setCalificandoCita(null);
@@ -465,14 +495,15 @@ export default function ClienteDashboard() {
               ) : (
                 <div className="client-appointment-list">
                   {citas.map((cita) => {
-                    const administrable = ["PENDIENTE", "CONFIRMADA"].includes(cita.estado);
+                    const administrable = ["PENDIENTE", "CONFIRMADA"].includes(cita.estado) && !cita.finalizada;
+                    const estadoVisible = cita.estado === "CONFIRMADA" && cita.finalizada ? "FINALIZADA" : cita.estado;
                     return (
                       <article className="client-appointment-card" key={cita.id_cita}>
                         <div className="client-appointment-info">
                           <div className="client-appointment-title">
                             <h3>{cita.nombre_barberia}</h3>
                             <span className={`client-appointment-status ${administrable ? "pending" : "other"}`}>
-                              {cita.estado}
+                              {estadoVisible}
                             </span>
                           </div>
                           <p>{cita.servicios_nombres || "Servicio de barbería"}</p>
@@ -494,58 +525,31 @@ export default function ClienteDashboard() {
                             </div>
                           </div>
                         )}
-                        {cita.estado === "COMPLETADA" && (
-                          cita.calificacion ? (
-                            <div className="client-rating-result" aria-label={`Calificaste al barbero con ${cita.calificacion} de 5 estrellas`}>
-                              <PeekRating
-                                value={Number(cita.calificacion)}
-                                count={5}
-                                shape="star"
-                                activeColor="#ec9b00"
-                                idleColor="#ec9b00"
-                                size={24}
-                                lift={0}
-                                showTip={false}
-                                readOnly
-                                ariaLabel={`Calificación de ${cita.calificacion} de 5 estrellas`}
-                              />
-                              <strong>Calificaste a {cita.nombre_barbero}</strong>
-                            </div>
-                          ) : (
-                            <form className="client-rating-form" onSubmit={(event) => calificarBarbero(event, cita.id_cita)}>
-                              <fieldset disabled={calificandoCita === cita.id_cita}>
-                                <legend>Califica a {cita.nombre_barbero}</legend>
-                                <PeekRating
-                                  value={Number(calificaciones[cita.id_cita] || 0)}
-                                  onChange={(calificacion) => setCalificaciones((actuales) => ({
-                                    ...actuales,
-                                    [cita.id_cita]: calificacion,
-                                  }))}
-                                  count={5}
-                                  shape="star"
-                                  labels={["Mala", "Regular", "Buena", "Muy buena", "Excelente"]}
-                                  activeColor="#ec9b00"
-                                  idleColor="#ec9b00"
-                                  size={32}
-                                  lift={7}
-                                  magnify={1.15}
-                                  riseDuration={320}
-                                  popScale={1.3}
-                                  showTip
-                                  allowClear
-                                  disabled={calificandoCita === cita.id_cita}
-                                  ariaLabel={`Califica a ${cita.nombre_barbero} de 1 a 5 estrellas`}
-                                />
-                              </fieldset>
-                              <button
-                                className="client-reschedule-button client-rating-submit"
-                                type="submit"
-                                disabled={calificandoCita === cita.id_cita || !calificaciones[cita.id_cita]}
-                              >
-                                {calificandoCita === cita.id_cita ? "Guardando..." : "Enviar calificación"}
-                              </button>
-                            </form>
-                          )
+                        {cita.calificacion ? (
+                          <div className="client-rating-result" aria-label={`Calificaste el servicio con ${cita.calificacion} de 5 estrellas`}>
+                            <PeekRating
+                              value={Number(cita.calificacion)}
+                              count={5}
+                              shape="star"
+                              activeColor="#ec9b00"
+                              idleColor="#d3dcdc"
+                              size={24}
+                              lift={0}
+                              showTip={false}
+                              readOnly
+                              ariaLabel={`Calificación de ${cita.calificacion} de 5 estrellas`}
+                            />
+                            <strong>Calificaste a {cita.nombre_barbero}</strong>
+                          </div>
+                        ) : pendienteDeCalificar(cita) && (
+                          <button
+                            className="btn-primary client-rate-button"
+                            type="button"
+                            onClick={() => setCitaPorCalificar(cita)}
+                            disabled={calificandoCita === cita.id_cita}
+                          >
+                            Calificar servicio
+                          </button>
                         )}
                       </article>
                     );
@@ -556,6 +560,15 @@ export default function ClienteDashboard() {
           </>
         )}
       </section>
+
+      {cliente && citaPorCalificar && (
+        <CalificarServicioModal
+          cita={citaPorCalificar}
+          guardando={calificandoCita === citaPorCalificar.id_cita}
+          onEnviar={calificarBarbero}
+          onCerrar={cerrarCalificacion}
+        />
+      )}
     </main>
   );
 }
