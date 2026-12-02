@@ -53,6 +53,8 @@ try {
 
 try {
     $stmt = $pdo->prepare("
+        -- Los servicios van en una subconsulta: sin GROUP BY la consulta funciona
+        -- también con ONLY_FULL_GROUP_BY (modo estricto de MySQL en producción).
         SELECT
             c.id_cita,
             c.id_barberia,
@@ -74,16 +76,18 @@ try {
                     OR (c.estado = 'CONFIRMADA' AND CONCAT(c.fecha, ' ', c.hora_fin) <= ?)
                 )
             ) AS calificable,
-            GROUP_CONCAT(s.nombre SEPARATOR ', ') AS servicios_nombres
+            (
+                SELECT GROUP_CONCAT(s.nombre SEPARATOR ', ')
+                FROM cita_servicios cs
+                INNER JOIN servicios s ON cs.id_servicio = s.id_servicio
+                WHERE cs.id_cita = c.id_cita
+            ) AS servicios_nombres
         FROM citas c
         INNER JOIN barberias b ON c.id_barberia = b.id_barberia
         INNER JOIN usuarios bar
             ON c.id_barbero = bar.id_usuario AND (bar.rol = 'BARBERO' OR (bar.rol = 'ADMINISTRADOR' AND bar.atiende_clientes = 1))
         LEFT JOIN resenas r ON r.id_cita = c.id_cita
-        LEFT JOIN cita_servicios cs ON c.id_cita = cs.id_cita
-        LEFT JOIN servicios s ON cs.id_servicio = s.id_servicio
         WHERE c.dni_cliente = ?
-        GROUP BY c.id_cita
         ORDER BY c.fecha DESC, c.hora_inicio DESC
     ");
     $stmt->execute([$ahora, $ahora, $cliente['dni']]);
