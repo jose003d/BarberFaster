@@ -1963,12 +1963,102 @@ input[type="reset"]:not(:disabled):hover,
   font-weight: 600;
 }
 
+/* Los enlaces que no caben pasan al menú «Más» (ver Sidebar.jsx): nada se corta. */
 .top-nav-list {
-  scroll-snap-type: x proximity;
+  overflow: visible;
 }
 
-.top-nav-list li {
-  scroll-snap-align: start;
+.top-nav-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Ancho 0 y recorte: los enlaces conservan su tamaño real pero no ocupan espacio. */
+  width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.top-nav-more {
+  position: relative;
+}
+
+/* «Más» es un botón, pero debe verse como los demás enlaces de la barra
+   (anula los estilos globales de botón de buttons.css, que usan !important). */
+#root .top-nav .top-nav-link.top-nav-more-button,
+#root .top-nav .top-nav-link.top-nav-more-button:hover,
+#root .top-nav .top-nav-link.top-nav-more-button:active {
+  border: 0 !important;
+  background: none !important;
+  color: var(--bf-black) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+}
+
+.top-nav-more-chevron {
+  font-size: 0.7em;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.top-nav-more-button[aria-expanded="true"] .top-nav-more-chevron {
+  transform: rotate(180deg);
+}
+
+.top-nav-more-menu {
+  position: absolute;
+  z-index: 950;
+  top: 100%;
+  right: 0;
+  min-width: 240px;
+  margin: 0;
+  padding: 6px 0;
+  border: 2px solid var(--bf-black);
+  background: var(--bf-paper);
+  box-shadow: var(--brand-shadow);
+  list-style: none;
+}
+
+.top-nav-more-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  color: var(--bf-black);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.top-nav-more-link svg {
+  width: 1.1em;
+  color: var(--bf-muted);
+}
+
+.top-nav-more-link:hover,
+.top-nav-more-link:focus-visible {
+  background: var(--bf-black);
+  color: var(--bf-paper);
+  outline: none;
+}
+
+.top-nav-more-link:hover svg,
+.top-nav-more-link:focus-visible svg {
+  color: inherit;
+}
+
+.top-nav-more-link.active {
+  box-shadow: inset 4px 0 0 var(--bf-orange);
+}
+
+.top-nav-more-link.active svg {
+  color: var(--bf-orange-ink);
 }
 
 /* Contenido del panel: entra con un desplazamiento corto al cambiar de sección. */
