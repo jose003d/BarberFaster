@@ -19,6 +19,11 @@ $options = [
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$db;charset=$charset", $user, $pass, $options);
+    // Todo BarberFaster trabaja en hora de Colombia (UTC-5, sin horario de verano).
+    // El MySQL de Hostinger corre en UTC: sin esto, NOW() y las columnas TIMESTAMP
+    // (p. ej. la hora de las notificaciones) salían 5 horas adelantadas.
+    // Se usa el desfase fijo porque Hostinger puede no tener cargadas las tablas de zonas.
+    $pdo->exec("SET time_zone = '-05:00'");
 } catch (\PDOException $e) {
     error_log('Error de conexión a la base de datos: ' . $e->getMessage());
     if (PHP_SAPI === 'cli') {
