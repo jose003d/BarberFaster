@@ -31,8 +31,9 @@ if ($cliente === false) {
 // Mantenimiento: marca como atendidas las citas confirmadas del cliente que ya
 // terminaron, para que pueda calificarlas sin esperar a que el barbero abra su agenda.
 // Misma regla que listar_barbero_perfil.php. Si falla, se registra y el listado sigue.
+$ahora = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s');
+
 try {
-    $ahora = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
     $actualizarVencidas = $pdo->prepare("
         UPDATE citas
         SET estado = 'COMPLETADA'
@@ -45,7 +46,7 @@ try {
           )
           AND CONCAT(fecha, ' ', hora_fin) <= ?
     ");
-    $actualizarVencidas->execute([$cliente['dni'], $ahora->format('Y-m-d H:i:s')]);
+    $actualizarVencidas->execute([$cliente['dni'], $ahora]);
 } catch (Throwable $errorMantenimiento) {
     error_log('Citas del cliente: no se pudo actualizar el estado de las citas: ' . $errorMantenimiento->getMessage());
 }
@@ -65,6 +66,14 @@ try {
             c.estado,
             c.notas,
             r.calificacion,
+            (CONCAT(c.fecha, ' ', c.hora_fin) <= ?) AS finalizada,
+            (
+                r.id_resena IS NULL
+                AND (
+                    c.estado = 'COMPLETADA'
+                    OR (c.estado = 'CONFIRMADA' AND CONCAT(c.fecha, ' ', c.hora_fin) <= ?)
+                )
+            ) AS calificable,
             GROUP_CONCAT(s.nombre SEPARATOR ', ') AS servicios_nombres
         FROM citas c
         INNER JOIN barberias b ON c.id_barberia = b.id_barberia
@@ -77,8 +86,13 @@ try {
         GROUP BY c.id_cita
         ORDER BY c.fecha DESC, c.hora_inicio DESC
     ");
-    $stmt->execute([$cliente['dni']]);
-    responder(200, true, 'Citas del cliente cargadas.', ['datos' => $stmt->fetchAll()]);
+    $stmt->execute([$ahora, $ahora, $cliente['dni']]);
+    $citas = array_map(static function (array $cita): array {
+        $cita['finalizada'] = (bool)$cita['finalizada'];
+        $cita['calificable'] = (bool)$cita['calificable'];
+        return $cita;
+    }, $stmt->fetchAll());
+    responder(200, true, 'Citas del cliente cargadas.', ['datos' => $citas]);
 } catch (Throwable $e) {
     error_log('Error al listar las citas del cliente: ' . $e->getMessage());
     responder(500, false, 'No se pudieron cargar las citas.');

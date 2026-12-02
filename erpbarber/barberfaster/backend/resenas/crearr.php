@@ -40,18 +40,24 @@ if ($idCita === false || $idCita < 1 || $calificacion === false || $calificacion
 }
 
 try {
+    $ahora = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s');
     $pdo->beginTransaction();
 
+    // Se puede calificar una cita completada o una confirmada cuyo horario ya terminó.
     $stmtCita = $pdo->prepare("
         SELECT id_cita
         FROM citas
-        WHERE id_cita = ? AND dni_cliente = ? AND estado = 'COMPLETADA'
+        WHERE id_cita = ? AND dni_cliente = ?
+          AND (
+              estado = 'COMPLETADA'
+              OR (estado = 'CONFIRMADA' AND CONCAT(fecha, ' ', hora_fin) <= ?)
+          )
         FOR UPDATE
     ");
-    $stmtCita->execute([$idCita, $cliente['dni']]);
+    $stmtCita->execute([$idCita, $cliente['dni'], $ahora]);
     if (!$stmtCita->fetchColumn()) {
         $pdo->rollBack();
-        responder(404, false, 'Solo puedes calificar una cita completada que te pertenezca.');
+        responder(404, false, 'Solo puedes calificar una cita tuya que ya haya terminado.');
     }
 
     $stmtResena = $pdo->prepare("
