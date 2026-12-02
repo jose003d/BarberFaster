@@ -135,6 +135,12 @@ try {
     // Enlace al login en el mismo dominio desde el que el SUPERADMIN aprobó (o APP_URL si se define).
     $host = preg_replace('/[^a-z0-9.:-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ''));
     $urlLogin = rtrim(configValor('APP_URL') ?? ($host !== '' ? 'https://' . $host : ''), '/') . '/login';
+    // Botón del correo: abre el login con las credenciales ya puestas y entra solo.
+    // Van en el fragmento (#), que el navegador nunca envía al servidor.
+    $urlAcceso = $urlLogin . '#acceso=' . rtrim(strtr(base64_encode((string) json_encode([
+        'u' => (string) $solicitud['documento_admin'],
+        'c' => $contrasenaTemporal,
+    ])), '+/', '-_'), '=');
 
     $correoEnviado = false;
     try {
@@ -148,6 +154,7 @@ try {
             'telefono_barberia' => (string) $solicitud['telefono_barberia'],
             'contrasena_temporal' => $contrasenaTemporal,
             'url_login' => $urlLogin,
+            'url_acceso' => $urlAcceso,
             'id_solicitud' => (int) $solicitud['id_solicitud'],
             'telefono_admin' => (string) ($solicitud['telefono_admin'] ?? ''),
             'fecha_solicitud' => !empty($solicitud['creado_en'])
