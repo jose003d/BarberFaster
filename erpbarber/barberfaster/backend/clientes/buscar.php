@@ -19,10 +19,19 @@ try {
     $cliente = $stmt->fetch();
 
     if ($cliente) {
+        // Este endpoint es público (lo usa la reserva), así que nunca devuelve el
+        // teléfono completo: solo sus 2 últimos dígitos para que el cliente reconozca
+        // cuál registró. El número completo lo escribe él y se comprueba con el código.
+        $digitos = preg_replace('/\D/', '', (string)$cliente['telefono']);
+        $finalTelefono = strlen($digitos) >= 2 ? substr($digitos, -2) : '';
         echo json_encode([
             "status" => "success",
             "encontrado" => true,
-            "datos" => $cliente
+            "datos" => [
+                "dni" => $cliente['dni'],
+                "nombre" => $cliente['nombre'],
+                "telefono_oculto" => $finalTelefono !== '' ? '••• ••• ••' . $finalTelefono : '',
+            ]
         ]);
     } else {
         echo json_encode([
@@ -32,5 +41,7 @@ try {
         ]);
     }
 } catch (Exception $e) {
-    echo json_encode(["status" => "error", "mensaje" => "Error al buscar cliente: " . $e->getMessage()]);
+    error_log('Error al buscar cliente: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(["status" => "error", "mensaje" => "No se pudo buscar el cliente."]);
 }
