@@ -21,6 +21,7 @@ import {
   propsInputDocumento,
 } from '../../../shared/utils/validacionesColombia.js';
 import { getAvailableTimeSlots } from '../utils/timeSlotUtils.js';
+import { actualizarTelefono, telefonoListo } from '../../../shared/utils/telefonoOculto.js';
 import logoBarberFaster from '../../../assets/logo-barberfaster.png';
 
 import { BASE_URL, buscarClientePorDni } from '../../../shared/services/api.js';
@@ -143,8 +144,8 @@ export default function Agenda({ reservaPublica = false }) {
   };
 
   // Al escribir un documento válido busca el registro del cliente: si existe, completa
-  // el nombre y muestra el final del teléfono registrado; si no, avisa que se creará
-  // un cliente nuevo al reservar.
+  // el nombre y el teléfono (oculto salvo los 4 últimos dígitos); si no, avisa que se
+  // creará un cliente nuevo al reservar.
   const [busquedaCliente, setBusquedaCliente] = useState(null);
   useEffect(() => {
     if (validandoSesionCliente || telefonoVerificado?.sesion || !documentoValido(dniCliente)) {
@@ -161,10 +162,11 @@ export default function Agenda({ reservaPublica = false }) {
           setBusquedaCliente({ estado: 'nuevo' });
           return;
         }
-        // El servidor no entrega el teléfono completo (sería visible para cualquiera
-        // que conozca la cédula): el cliente lo escribe y se comprueba con el código.
+        // El servidor entrega el teléfono oculto (••••••4567): se autorrellena así y,
+        // al pedir el código, el servidor lo envía al número registrado.
         setNombreCliente(resultado.datos.nombre || '');
-        setBusquedaCliente({ estado: 'encontrado', telefonoOculto: resultado.datos.telefono_oculto || '' });
+        if (resultado.datos.telefono_oculto) setTelefonoCliente(resultado.datos.telefono_oculto);
+        setBusquedaCliente({ estado: 'encontrado' });
       } catch {
         if (activa) setBusquedaCliente(null);
       }
@@ -555,7 +557,7 @@ export default function Agenda({ reservaPublica = false }) {
       return;
     }
 
-    if (!/^\d{10}$/.test(telefonoCliente)) {
+    if (!telefonoListo(telefonoCliente)) {
       setMensajeVerificacion({ tipo: 'error', texto: 'Ingresa un celular colombiano de 10 dígitos.' });
       return;
     }
@@ -569,7 +571,13 @@ export default function Agenda({ reservaPublica = false }) {
       const response = await fetch(`${BASE_URL}/verificacion/solicitar.php`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telefono: `+57${telefonoCliente}` }),
+        // Con la cédula, el servidor comprueba que el teléfono sea el registrado y, si
+        // está oculto (••••••4567), envía el código al número completo.
+        body: JSON.stringify({
+          telefono: `+57${telefonoCliente}`,
+          dni_cliente: dniCliente.trim(),
+          nombre_cliente: nombreCliente.trim(),
+        }),
       });
       const data = await leerRespuestaJson(response);
       if (!response.ok || data.status !== 'success') {
@@ -1104,9 +1112,7 @@ export default function Agenda({ reservaPublica = false }) {
                 )}
                 {busquedaCliente?.estado === 'encontrado' && (
                   <small className="client-lookup-status success" role="status">
-                    {busquedaCliente.telefonoOculto
-                      ? `Encontramos tu registro. Escribe el teléfono que registraste (termina en ${busquedaCliente.telefonoOculto.slice(-2)}).`
-                      : 'Encontramos tu registro. Escribe el teléfono que registraste.'}
+                    Encontramos tu registro y completamos tus datos.
                   </small>
                 )}
                 {busquedaCliente?.estado === 'nuevo' && (
@@ -1140,13 +1146,11 @@ export default function Agenda({ reservaPublica = false }) {
                     type="tel"
                     inputMode="numeric"
                     maxLength={10}
-                    placeholder={busquedaCliente?.telefonoOculto || '3000000000'}
+                    placeholder="3000000000"
                     aria-label="Número de teléfono, sin código de país"
                     value={telefonoCliente}
                     onChange={(e) => {
-                      let digits = e.target.value.replace(/\D/g, '');
-                      if (digits.startsWith('57') && digits.length > 10) digits = digits.slice(2);
-                      const numero = digits.slice(0, 10);
+                      const numero = actualizarTelefono(telefonoCliente, e.target.value);
                       setTelefonoCliente(numero);
                       if (numero !== telefonoVerificado?.numero) invalidarVerificacionCliente();
                     }}
