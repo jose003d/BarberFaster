@@ -4,6 +4,7 @@ header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once '../config/database.php';
+require_once __DIR__ . '/../verificacion/comun.php';
 
 $dni = isset($_GET['dni']) && is_string($_GET['dni']) ? trim($_GET['dni']) : '';
 
@@ -20,17 +21,15 @@ try {
 
     if ($cliente) {
         // Este endpoint es público (lo usa la reserva), así que nunca devuelve el
-        // teléfono completo: solo sus 2 últimos dígitos para que el cliente reconozca
-        // cuál registró. El número completo lo escribe él y se comprueba con el código.
-        $digitos = preg_replace('/\D/', '', (string)$cliente['telefono']);
-        $finalTelefono = strlen($digitos) >= 2 ? substr($digitos, -2) : '';
+        // teléfono completo: solo "••••••4567". La pantalla lo autorrellena así y el
+        // servidor usa el número registrado al enviar el código (resolverTelefonoOculto).
         echo json_encode([
             "status" => "success",
             "encontrado" => true,
             "datos" => [
                 "dni" => $cliente['dni'],
                 "nombre" => $cliente['nombre'],
-                "telefono_oculto" => $finalTelefono !== '' ? '••• ••• ••' . $finalTelefono : '',
+                "telefono_oculto" => ocultarTelefono((string)$cliente['telefono']),
             ]
         ]);
     } else {

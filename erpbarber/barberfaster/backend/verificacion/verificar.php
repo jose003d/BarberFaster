@@ -23,6 +23,14 @@ if ($telefono === '' || $codigoIngresado === '') {
     responder(400, false, 'Faltan datos para verificar el código.');
 }
 
+// Teléfono autorrellenado oculto (••••••4567): se usa el registrado para la cédula.
+if (telefonoEstaOculto($telefono)) {
+    $telefono = resolverTelefonoOculto($telefono, $dniCliente) ?? '';
+    if ($telefono === '') {
+        responder(422, false, 'No encontramos ese teléfono para esta cédula. Escribe tu número completo.');
+    }
+}
+
 $telefonoNormalizado = normalizarTelefono($telefono);
 if (!telefonoValido($telefono)) {
     responder(422, false, 'El número de teléfono no es válido.');
@@ -129,6 +137,25 @@ if (is_array($contextoOtp) && isset($contextoOtp['dni_cliente'], $contextoOtp['n
         }
         error_log('Error al actualizar el nombre al iniciar sesión del cliente: ' . $e->getMessage());
         responder(500, false, 'No se pudo actualizar el nombre del perfil.');
+    }
+}
+
+// Si se pide sesión para una cédula ya registrada, el teléfono verificado tiene que
+// ser el de esa cédula. Si no, cualquiera verificaría su propio número y entraría
+// como otra persona escribiendo su cédula.
+if ($dniCliente !== '' && !is_array($contextoOtp)) {
+    try {
+        require_once __DIR__ . '/../config/database.php';
+        $stmtTitular = $pdo->prepare('SELECT telefono FROM clientes WHERE dni = ?');
+        $stmtTitular->execute([$dniCliente]);
+        $telefonoTitular = $stmtTitular->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('Error al comprobar el titular de la cédula: ' . $e->getMessage());
+        responder(500, false, 'No se pudieron validar los datos del cliente.');
+    }
+    if (is_string($telefonoTitular) && $telefonoTitular !== ''
+        && normalizarTelefono($telefonoTitular) !== $telefonoNormalizado) {
+        responder(403, false, 'Esta cédula está registrada con otro teléfono (' . ocultarTelefono($telefonoTitular) . '). Usa ese número o pide ayuda a la barbería.');
     }
 }
 
