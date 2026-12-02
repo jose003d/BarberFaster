@@ -116,12 +116,13 @@ try {
     }
 
     $finMinutos = $inicioMinutos + $duracion;
+    $pasoTurno = pasoTurnoMinutos($duracion);
     if (
         $inicioMinutos < $aperturaMinutos ||
-        ($inicioMinutos - $aperturaMinutos) % 30 !== 0 ||
+        ($inicioMinutos - $aperturaMinutos) % $pasoTurno !== 0 ||
         $finMinutos > $cierreMinutos
     ) {
-        throw new RuntimeException('El turno debe estar dentro del horario y comenzar en una franja de 30 minutos.', 422);
+        throw new RuntimeException("El turno debe estar dentro del horario y comenzar en una franja de $pasoTurno minutos.", 422);
     }
 
     $ahora = new DateTime('now', $zonaHoraria);

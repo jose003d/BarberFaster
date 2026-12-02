@@ -2,7 +2,7 @@
 // Turnos libres para mover una cita del cliente: GET ?id_cita=N&fecha=YYYY-MM-DD.
 //
 // Usa las mismas reglas que reprogramar_cliente.php y agendar_cita.php: horario y días
-// de la barbería, franjas de 30 minutos, la duración real de los servicios de la cita,
+// de la barbería, turnos del tamaño de la cita (ver pasoTurnoMinutos), la duración real de los servicios de la cita,
 // nada en el pasado y ningún cruce con otras citas del mismo barbero (sin contar la
 // propia cita). Así el cliente solo ve horas que sí se pueden elegir.
 
@@ -94,7 +94,7 @@ try {
         $minutoActual = ((int) $ahora->format('G') * 60) + (int) $ahora->format('i');
         $actual = $cita['fecha'] === $fecha ? horaAMinutos((string) $cita['hora_inicio']) : null;
 
-        for ($inicio = $apertura; $inicio + $duracion <= $cierre; $inicio += 30) {
+        for ($inicio = $apertura; $inicio + $duracion <= $cierre; $inicio += pasoTurnoMinutos($duracion)) {
             if ($esHoy && $inicio <= $minutoActual) {
                 continue;
             }
