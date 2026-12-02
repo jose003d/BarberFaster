@@ -1,5 +1,13 @@
 const DEFAULT_SLOT_INTERVAL_MINUTES = 30;
 
+// Cada turno mide exactamente lo que dura la cita (suma de los servicios elegidos):
+// 15 min → 8:00, 8:15, 8:30…  45 min → 8:00, 8:45, 9:30…
+// Debe coincidir con pasoTurnoMinutos() de backend/agenda/utilidades_horario.php.
+const getSlotIntervalMinutes = (durationMinutes) =>
+  Number.isInteger(durationMinutes) && durationMinutes > 0
+    ? durationMinutes
+    : DEFAULT_SLOT_INTERVAL_MINUTES;
+
 // Convierte horas entre el formato HH:mm y minutos desde la medianoche.
 const timeToMinutes = (time) => {
   const match = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(String(time || ""));
@@ -27,7 +35,7 @@ const getAvailableTimeSlots = ({
   durationMinutes,
   appointments = [],
   date,
-  intervalMinutes = DEFAULT_SLOT_INTERVAL_MINUTES,
+  intervalMinutes = getSlotIntervalMinutes(durationMinutes),
   now = new Date(),
 }) => {
   const opening = timeToMinutes(openingTime);
@@ -77,4 +85,4 @@ const getAvailableTimeSlots = ({
   return slots;
 };
 
-export { timeToMinutes, minutesToTime, getAvailableTimeSlots };
+export { timeToMinutes, minutesToTime, getSlotIntervalMinutes, getAvailableTimeSlots };

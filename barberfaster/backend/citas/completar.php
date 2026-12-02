@@ -30,18 +30,22 @@ try {
         exit();
     }
 
+    // Solo se puede completar una cita que ya empezó: así nadie califica un servicio
+    // que aún no recibe. Se permite desde la hora de inicio por si el barbero termina antes.
+    $ahora = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s');
     $sql = "
         UPDATE citas
         SET estado = 'COMPLETADA'
         WHERE id_cita = :id_cita
           AND estado = 'CONFIRMADA'
+          AND CONCAT(fecha, ' ', hora_inicio) <= :ahora
           AND NOT EXISTS (
               SELECT 1
               FROM wompi_pagos p
               WHERE p.id_cita = citas.id_cita AND p.estado <> 'APPROVED'
           )
     ";
-    $parametros = [':id_cita' => $idCita];
+    $parametros = [':id_cita' => $idCita, ':ahora' => $ahora];
     if ($usuario['rol'] === 'ADMINISTRADOR') {
         $sql .= ' AND id_barberia = :id_barberia';
         $parametros[':id_barberia'] = $usuario['id_barberia'];
@@ -51,7 +55,7 @@ try {
     $stmt->execute($parametros);
     if ($stmt->rowCount() === 0) {
         http_response_code(404);
-        echo json_encode(['status' => 'error', 'mensaje' => 'La cita no existe, aún no está confirmada o pertenece a otra barbería.']);
+        echo json_encode(['status' => 'error', 'mensaje' => 'La cita no existe, aún no está confirmada, todavía no ha empezado o pertenece a otra barbería.']);
         exit();
     }
 
