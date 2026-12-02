@@ -264,7 +264,7 @@ export default function Login({ onLoginSuccess }) {
             <button type="button" className="login-recovery-link btn-link" onClick={iniciarRecuperacion}>
               ¿Olvidaste tu contraseña?
             </button>
-            <Link className="login-back-link" to="/">
+            <Link className="login-back-link btn-quiet" to="/">
               Volver a la página principal
             </Link>
           </form>
@@ -288,7 +288,7 @@ export default function Login({ onLoginSuccess }) {
             <button type="submit" disabled={loading} className="login-btn btn-primary">
               {loading ? "Enviando código..." : "Enviar código"}
             </button>
-            <button type="button" className="login-recovery-link btn-link" onClick={volverAlLogin}>
+            <button type="button" className="login-back-link btn-quiet" onClick={volverAlLogin}>
               Volver al inicio de sesión
             </button>
           </form>

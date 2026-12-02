@@ -107,7 +107,7 @@ export default function Stepper({
         {!hideNextButton && (
           <button
             type="button"
-            className={`booking-stepper-next${isLastStep ? ' btn-primary' : ''}`}
+            className="booking-stepper-next btn-primary"
             onClick={handleNext}
             disabled={!canContinue}
           >

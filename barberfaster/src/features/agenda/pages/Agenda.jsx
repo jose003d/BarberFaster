@@ -769,7 +769,7 @@ export default function Agenda({ reservaPublica = false }) {
     <div className={`agenda-page${esReservaPublica ? ' agenda-page--fija' : ''}`}>
       <div className="agenda-topbar">
         {esReservaPublica && (
-          <button className="booking-back-link btn-quiet" type="button" onClick={() => navigate('/')}>
+          <button className="booking-back-link btn-quiet btn-sm" type="button" onClick={() => navigate('/')}>
             ← Cambiar barbería
           </button>
         )}

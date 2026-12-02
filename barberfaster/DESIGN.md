@@ -246,7 +246,9 @@ Rectos, con trazo y un gesto físico claro.
 - **Shape:** esquinas rectas (0px), trazo petróleo de 2px, Chillax 600 en tipo oración, alto mínimo 52px (56px en la portada).
 - **Default:** cian con texto negro.
 - **Primary:** naranja desde el inicio (`.btn-primary`, `.is-primary`).
-- **Quiet:** blanco con trazo para acciones secundarias (detalles, cerrar, atrás).
+- **Quiet:** blanco con trazo (`.btn-quiet`) para navegación y acciones secundarias: menú de la cabecera, «Volver», «Cambiar barbería», «Anterior», cancelar y cerrar. Los enlaces que llevan a otra página usan esta misma clase y se ven como botón.
+- **Compacto:** `.btn-sm` (44px de alto) en cabeceras y barras.
+- **Ayuda:** botón blanco compacto; en el menú de la portada dice «Ayuda» y en el resto de páginas es un cuadrado flotante de 44px solo con el ícono.
 - **Hover / Focus:** pasa a naranja y sube 4px sobre la sombra de marca (fondo 160ms, sombra y desplazamiento 280ms, `--ease-out`). Foco con contorno petróleo de 3px separado 3px.
 - **Active:** baja a su lugar en 60ms.
 - **Disabled:** superficie gris clara, trazo de filete, texto #767676, sin sombra.

@@ -51,7 +51,7 @@ export default function SolicitarBarberia() {
     <main className="barber-request-page">
       <header className="barber-request-header">
         <Link to="/" className="discovery-brand" aria-label="BarberFaster, ir al inicio"><img src={logoBarberFaster} alt="" draggable="false" /></Link>
-        <Link to="/">Volver al inicio</Link>
+        <Link to="/" className="btn-quiet btn-sm">← Volver al inicio</Link>
       </header>
       <section className="barber-request-card">
         <h1>Solicita unir tu barbería</h1>

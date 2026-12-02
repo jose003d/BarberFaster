@@ -214,8 +214,8 @@ function BarberiaDiscovery() {
           <img src={logoBarberFaster} alt="BarberFaster" draggable="false" />
         </div>
         <nav aria-label="Navegación principal">
-          <a href="#barberias">Barberías</a>
-          <Link to="/cliente">Mi perfil</Link>
+          <a className="btn-quiet btn-sm" href="#barberias">Barberías</a>
+          <Link className="btn-quiet btn-sm" to="/cliente">Mi perfil</Link>
           <AyudaContextual enNavbar />
         </nav>
       </header>

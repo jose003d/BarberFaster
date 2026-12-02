@@ -11,6 +11,8 @@
   input[type="reset"]:not(:disabled),
   .btn,
   .btn-secondary,
+  .btn-quiet,
+  .btn-primary,
   .btn-success,
   .btn-danger,
   .discovery-hero-link,
@@ -39,6 +41,8 @@
     input[type="reset"]:not(:disabled),
     .btn,
     .btn-secondary,
+    .btn-quiet,
+    .btn-primary,
     .btn-success,
     .btn-danger,
     .discovery-hero-link,
@@ -58,6 +62,8 @@
   input[type="submit"]:not(:disabled),
   .btn,
   .btn-secondary,
+  .btn-quiet,
+  .btn-primary,
   .discovery-hero-link,
   .business-benefits-cta > a
 ):active {
@@ -207,4 +213,118 @@
   background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
+}
+
+/* ══ Sistema único de botones ═══════════════════════════════════════
+   Tres variantes, un solo gesto, en todo el software:
+   - Principal (.btn-primary): naranja. La acción principal de la pantalla.
+   - Normal (button, .btn): cian. Acciones de apoyo en formularios y paneles.
+   - Secundario (.btn-quiet): blanco. Navegación, volver, cancelar y cerrar.
+   Todas llevan trazo petróleo de 2px, Chillax 600 y esquinas rectas. Al
+   pasar el puntero se vuelven naranja y suben sobre la sombra petróleo; al
+   presionar bajan a su lugar. Los enlaces que actúan como botón usan las
+   mismas clases. */
+
+/* Enlaces con forma de botón: misma caja que un <button>. */
+#root a:is(.btn, .btn-primary, .btn-quiet) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+/* Tamaño compacto para cabeceras y barras: 44px, el mínimo táctil. */
+#root :is(button, a).btn-sm.btn-sm {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.95rem;
+}
+
+/* La línea naranja bajo los enlaces del menú no aplica a los botones. */
+#root a:is(.btn-quiet, .btn-primary)::after {
+  content: none !important;
+}
+
+/* Al pasar, todas las variantes terminan igual: naranja y levantadas. */
+@media (hover: hover) {
+  #root :is(button, a, input):is(.btn-primary, .is-primary, .btn-quiet, .discovery-details-button, .discovery-detail-close):not(:disabled):hover {
+    background: var(--bf-orange) !important;
+    color: var(--bf-on-action) !important;
+    box-shadow: var(--brand-shadow) !important;
+    transform: translate(calc(var(--brand-offset) * -1), calc(var(--brand-offset) * -1)) !important;
+  }
+}
+
+#root :is(button, a, input):is(.btn-primary, .is-primary, .btn-quiet):not(:disabled):active {
+  background: var(--bf-orange) !important;
+  box-shadow: 0 0 0 var(--bf-black) !important;
+  transform: translate(0, 0) !important;
+}
+
+/* Sobre la banda petróleo de la cabecera el botón blanco se mantiene legible. */
+#root .discovery-nav[data-tono="petroleo"] a.btn-quiet {
+  border-color: var(--bf-paper) !important;
+}
+
+/* ── Botón de ayuda: compacto y discreto, mismo lenguaje que el resto ── */
+#root .ayuda-navbar.ayuda-navbar {
+  gap: 6px;
+  white-space: nowrap;
+}
+
+#root .ayuda-navbar svg,
+#root .ayuda-flotante svg {
+  color: var(--bf-black);
+  font-size: 1.05rem;
+}
+
+#root button.ayuda-flotante.ayuda-flotante {
+  right: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+#root .ayuda-flotante span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Teléfonos: los tres botones del menú caben junto al logo sin salirse. */
+@media (max-width: 480px) {
+  #root .discovery-nav nav {
+    gap: 6px;
+  }
+
+  #root .discovery-nav nav a.btn-sm.btn-sm {
+    padding: 0 10px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  #root .discovery-nav {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  #root .discovery-nav nav a.btn-sm.btn-sm {
+    padding: 0 8px;
+    font-size: 0.85rem;
+  }
 }

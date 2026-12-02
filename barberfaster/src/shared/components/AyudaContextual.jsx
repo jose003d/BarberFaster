@@ -59,14 +59,14 @@ export default function AyudaContextual({ enNavbar = false }) {
       <button
         ref={botonRef}
         type="button"
-        className={enNavbar ? "ayuda-navbar" : "ayuda-flotante"}
+        className={enNavbar ? "btn-quiet btn-sm ayuda-navbar" : "btn-quiet ayuda-flotante"}
         onClick={() => setAbierta(true)}
         aria-haspopup="dialog"
         aria-expanded={abierta}
         aria-label={`Necesito ayuda: ${guia.titulo}`}
       >
         <FontAwesomeIcon icon={faCircleQuestion} aria-hidden="true" />
-        <span>Necesito ayuda</span>
+        <span>Ayuda</span>
       </button>
 
       {abierta && (

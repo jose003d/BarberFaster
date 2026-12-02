@@ -363,8 +363,8 @@ export default function ClienteDashboard() {
       <header className="client-profile-nav">
         <Link to="/" className="client-profile-brand" aria-label="BarberFaster, ir al inicio"><img src={logoBarberFaster} alt="" draggable="false" /></Link>
         <nav aria-label="Navegación de cliente">
-          <Link to="/" className="client-profile-nav-back">Volver al inicio</Link>
-          {cliente && <button className="btn-quiet" type="button" onClick={cerrarSesion}>Cerrar sesión</button>}
+          <Link to="/" className="client-profile-nav-back btn-quiet btn-sm">← Volver al inicio</Link>
+          {cliente && <button className="btn-quiet btn-sm" type="button" onClick={cerrarSesion}>Cerrar sesión</button>}
         </nav>
       </header>
 
@@ -467,7 +467,7 @@ export default function ClienteDashboard() {
                   {new Date(sesionExpiraEn * 1000).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
                 </p>
               </div>
-              <Link to="/" className="client-profile-back">Buscar barbería</Link>
+              <Link to="/" className="client-profile-back btn-primary">Buscar barbería</Link>
             </div>
 
             {error && <p className="client-profile-message error" role="alert">{error}</p>}

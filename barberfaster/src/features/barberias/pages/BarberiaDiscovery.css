@@ -60,7 +60,7 @@
 .discovery-nav nav {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 4vw, 36px);
+  gap: clamp(8px, 1.5vw, 14px);
 }
 
 .discovery-nav nav a {
