@@ -99,5 +99,6 @@ try {
     responder(200, true, 'Citas del cliente cargadas.', ['datos' => $citas]);
 } catch (Throwable $e) {
     error_log('Error al listar las citas del cliente: ' . $e->getMessage());
-    responder(500, false, 'No se pudieron cargar las citas.');
+    // TEMPORAL (diagnóstico): el cliente ya está autenticado por WhatsApp.
+    responder(500, false, 'No se pudieron cargar las citas.', ['detalle' => $e->getMessage()]);
 }
