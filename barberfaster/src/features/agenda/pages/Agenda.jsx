@@ -143,7 +143,8 @@ export default function Agenda({ reservaPublica = false }) {
   };
 
   // Al escribir un documento válido busca el registro del cliente: si existe, completa
-  // nombre y teléfono; si no, avisa que se creará un cliente nuevo al reservar.
+  // el nombre y muestra el final del teléfono registrado; si no, avisa que se creará
+  // un cliente nuevo al reservar.
   const [busquedaCliente, setBusquedaCliente] = useState(null);
   useEffect(() => {
     if (validandoSesionCliente || telefonoVerificado?.sesion || !documentoValido(dniCliente)) {
@@ -160,11 +161,10 @@ export default function Agenda({ reservaPublica = false }) {
           setBusquedaCliente({ estado: 'nuevo' });
           return;
         }
-        const digitos = String(resultado.datos.telefono || '').replace(/\D/g, '');
-        const telefonoLocal = digitos.startsWith('57') && digitos.length > 10 ? digitos.slice(2) : digitos;
+        // El servidor no entrega el teléfono completo (sería visible para cualquiera
+        // que conozca la cédula): el cliente lo escribe y se comprueba con el código.
         setNombreCliente(resultado.datos.nombre || '');
-        setTelefonoCliente(telefonoLocal.slice(0, 10));
-        setBusquedaCliente({ estado: 'encontrado' });
+        setBusquedaCliente({ estado: 'encontrado', telefonoOculto: resultado.datos.telefono_oculto || '' });
       } catch {
         if (activa) setBusquedaCliente(null);
       }
@@ -1104,7 +1104,9 @@ export default function Agenda({ reservaPublica = false }) {
                 )}
                 {busquedaCliente?.estado === 'encontrado' && (
                   <small className="client-lookup-status success" role="status">
-                    Encontramos tu registro y completamos tus datos.
+                    {busquedaCliente.telefonoOculto
+                      ? `Encontramos tu registro. Escribe el teléfono que registraste (termina en ${busquedaCliente.telefonoOculto.slice(-2)}).`
+                      : 'Encontramos tu registro. Escribe el teléfono que registraste.'}
                   </small>
                 )}
                 {busquedaCliente?.estado === 'nuevo' && (
@@ -1138,7 +1140,7 @@ export default function Agenda({ reservaPublica = false }) {
                     type="tel"
                     inputMode="numeric"
                     maxLength={10}
-                    placeholder="3000000000"
+                    placeholder={busquedaCliente?.telefonoOculto || '3000000000'}
                     aria-label="Número de teléfono, sin código de país"
                     value={telefonoCliente}
                     onChange={(e) => {

@@ -17,6 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once '../config/database.php';
+require_once __DIR__ . '/../config/auth.php';
+
+// Solo el superadministrador edita clientes. Sin esta comprobación cualquiera podía
+// cambiar el teléfono de una cédula ajena y luego recibir su código de WhatsApp.
+requerirRol($pdo, ['SUPERADMIN']);
 
 $data = json_decode(file_get_contents("php://input"), true);
 if (!is_array($data)) {

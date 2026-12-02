@@ -161,15 +161,15 @@ export default function ClienteDashboard() {
         return;
       }
 
+      // El servidor no entrega el teléfono completo (sería visible para cualquiera que
+      // conozca la cédula): el cliente lo escribe y se comprueba con el código.
       const clienteExistente = resultado.datos;
-      const digitosTelefono = String(clienteExistente.telefono || "").replace(/\D/g, "");
-      const telefonoLocal = digitosTelefono.startsWith("57") && digitosTelefono.length > 10
-        ? digitosTelefono.slice(2)
-        : digitosTelefono;
+      const finalTelefono = String(clienteExistente.telefono_oculto || "").slice(-2);
 
       setNombre(clienteExistente.nombre || "");
-      setTelefono(telefonoLocal);
-      setAviso("Encontramos tu perfil y completamos tus datos.");
+      setAviso(finalTelefono
+        ? `Encontramos tu perfil. Escribe el teléfono que registraste (termina en ${finalTelefono}).`
+        : "Encontramos tu perfil. Escribe el teléfono que registraste.");
     } catch (lookupError) {
       if (dniActual.current.trim() === documento) {
         setError(lookupError.message || "No se pudieron consultar los datos del cliente.");

@@ -145,7 +145,6 @@ Endpoints activos:
 
 - `backend/verificacion/solicitar.php`
 - `backend/verificacion/verificar.php`
-- Compatibilidad: `backend/clientes/enviar_codigo.php` y `backend/clientes/verificar_codigo.php`
 
 La API guarda el OTP temporalmente en un archivo JSON del sistema durante 5 minutos y envía mensajes a través de `https://api.wuapi.dev/v1/messages` usando un bearer token (`WUAPI_API_KEY`) y el `WUAPI_ACCOUNT_ID` en el cuerpo de la solicitud.
 
