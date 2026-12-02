@@ -1661,38 +1661,19 @@
   }
 }
 
-/* ── Íconos de los tres pasos: local, tijeras y reloj ── */
+/* ── Íconos de los tres pasos (Flaticon UIcons): local, tijeras y agenda ── */
 .step-icon {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 84px;
   height: 84px;
-  overflow: visible;
+  color: var(--bf-black);
+  font-size: 64px;
+  line-height: 1;
 }
 
-.step-icon .si-ink { fill: var(--bf-black); }
-.step-icon .si-paper { fill: var(--bf-paper); }
-.step-icon .si-orange { fill: var(--bf-orange); }
-.step-icon .si-cyan { fill: var(--bf-cyan); }
-
-.step-icon .si-line {
-  stroke: var(--bf-black);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.step-icon .si-tick,
-.step-icon .si-hand {
-  fill: none;
-  stroke: var(--bf-black);
-  stroke-linecap: round;
-}
-
-.step-icon .si-tick { stroke-width: 4; }
-.step-icon .si-hand--hour { stroke-width: 6; }
-
-.step-icon .si-hand--minute {
-  stroke: var(--bf-orange);
-  stroke-width: 5;
+.step-icon::before {
+  display: block;
 }
 
 /* ══ Fondos de sección: textura sobria con la misma gama ══
