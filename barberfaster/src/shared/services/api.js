@@ -78,6 +78,8 @@ export async function handleResponse(response) {
   if (!response.ok || (data && (data.status === "error" || data.error === true))) {
     const error = new Error(data?.mensaje || data?.error || "Error en la solicitud al servidor");
     error.status = response.status;
+    if (data?.codigo) error.codigo = data.codigo;
+    if (data?.notificable) error.notificable = true;
     throw error;
   }
   return data;

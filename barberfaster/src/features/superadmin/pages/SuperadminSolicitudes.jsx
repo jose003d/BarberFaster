@@ -13,6 +13,8 @@ export default function SuperadminSolicitudes() {
   const [procesandoId, setProcesandoId] = useState(null);
   const [error, setError] = useState("");
   const [credenciales, setCredenciales] = useState([]);
+  // id_solicitud -> { mensaje, enviado?, errorEnvio? } para las que no se pudieron aprobar.
+  const [conflictos, setConflictos] = useState({});
 
   const cargarSolicitudes = useCallback(async () => {
     setCargando(true);
@@ -46,7 +48,43 @@ export default function SuperadminSolicitudes() {
       setSolicitudes((actuales) => actuales.filter((item) => item.id_solicitud !== solicitud.id_solicitud));
       if (accion === "aprobar") setCredenciales((actuales) => [...actuales, data]);
     } catch (requestError) {
-      setError(requestError.message || "No se pudo resolver la solicitud.");
+      const mensaje = requestError.message || "No se pudo resolver la solicitud.";
+      if (requestError.notificable) {
+        // El problema es de los datos del solicitante: se muestra en su tarjeta
+        // junto al botón para avisarle por correo.
+        setConflictos((actuales) => ({ ...actuales, [solicitud.id_solicitud]: { mensaje } }));
+      } else {
+        setError(mensaje);
+      }
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const enviarMensaje = async (solicitud) => {
+    if (!window.confirm(`¿Enviar a ${solicitud.correo_admin} un mensaje explicando por qué no se pudo aprobar la solicitud?`)) return;
+
+    setError("");
+    setProcesandoId(solicitud.id_solicitud);
+    try {
+      const response = await fetch(`${BASE_URL}/barberias/notificar_solicitud.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_solicitud: solicitud.id_solicitud }),
+      });
+      const data = await handleResponse(response);
+      setConflictos((actuales) => ({
+        ...actuales,
+        [solicitud.id_solicitud]: { ...actuales[solicitud.id_solicitud], enviado: data.mensaje },
+      }));
+    } catch (requestError) {
+      setConflictos((actuales) => ({
+        ...actuales,
+        [solicitud.id_solicitud]: {
+          ...actuales[solicitud.id_solicitud],
+          errorEnvio: requestError.message || "No se pudo enviar el mensaje.",
+        },
+      }));
     } finally {
       setProcesandoId(null);
     }
@@ -87,7 +125,10 @@ export default function SuperadminSolicitudes() {
         <p>No hay solicitudes pendientes.</p>
       ) : (
         <div className="superadmin-request-list">
-          {solicitudes.map((solicitud) => (
+          {solicitudes.map((solicitud) => {
+            const conflicto = conflictos[solicitud.id_solicitud];
+            const procesando = procesandoId === solicitud.id_solicitud;
+            return (
             <article className="superadmin-request-card" key={solicitud.id_solicitud}>
               <div>
                 <p className="discovery-eyebrow">Solicitud #{solicitud.id_solicitud}</p>
@@ -97,27 +138,45 @@ export default function SuperadminSolicitudes() {
                 <p>Administrador: {solicitud.nombre_admin} · Documento: {solicitud.documento_admin}</p>
                 <p>Contacto: {solicitud.correo_admin}{solicitud.telefono_admin ? ` · ${solicitud.telefono_admin}` : ""}</p>
                 <small>Recibida: {new Date(solicitud.creado_en).toLocaleString("es-CO")}</small>
+                {conflicto && (
+                  <div className="superadmin-request-conflict" role="alert">
+                    <p className="status error">{conflicto.mensaje}</p>
+                    {conflicto.enviado && <p className="status success" role="status">{conflicto.enviado}</p>}
+                    {conflicto.errorEnvio && <p className="status error">{conflicto.errorEnvio}</p>}
+                  </div>
+                )}
               </div>
               <div className="superadmin-request-actions">
                 <button
                   type="button"
                   className="btn"
-                  disabled={procesandoId === solicitud.id_solicitud}
+                  disabled={procesando}
                   onClick={() => resolverSolicitud(solicitud, "aprobar")}
                 >
-                  {procesandoId === solicitud.id_solicitud ? "Procesando..." : "Aprobar y crear acceso"}
+                  {procesando ? "Procesando..." : "Aprobar y crear acceso"}
                 </button>
+                {conflicto && (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={procesando || Boolean(conflicto.enviado)}
+                    onClick={() => enviarMensaje(solicitud)}
+                  >
+                    {conflicto.enviado ? "Mensaje enviado" : "Enviar mensaje"}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn-secondary"
-                  disabled={procesandoId === solicitud.id_solicitud}
+                  disabled={procesando}
                   onClick={() => resolverSolicitud(solicitud, "rechazar")}
                 >
                   Rechazar
                 </button>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>
