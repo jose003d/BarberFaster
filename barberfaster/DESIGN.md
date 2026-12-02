@@ -246,7 +246,7 @@ Rectos, con trazo y un gesto físico claro.
 - **Shape:** esquinas rectas (0px), trazo petróleo de 2px, Chillax 600 en tipo oración, alto mínimo 52px (56px en la portada).
 - **Default:** cian con texto negro.
 - **Primary:** naranja desde el inicio (`.btn-primary`, `.is-primary`).
-- **Quiet:** blanco con trazo (`.btn-quiet`) para navegación y acciones secundarias: menú de la cabecera, «Volver», «Cambiar barbería», «Anterior», cancelar y cerrar. Los enlaces que llevan a otra página usan esta misma clase y se ven como botón.
+- **Secundario:** petróleo con texto blanco y sombra cian (`.btn-quiet`) para navegación y acciones secundarias: menú de la cabecera, «Volver», «Cambiar barbería», «Anterior», cancelar y cerrar. Los enlaces que llevan a otra página usan esta misma clase y se ven como botón.
 - **Compacto:** `.btn-sm` (44px de alto) en cabeceras y barras.
 - **Ayuda:** botón blanco compacto; en el menú de la portada dice «Ayuda» y en el resto de páginas es un cuadrado flotante de 44px solo con el ícono.
 - **Reposo:** todo botón descansa sobre un bloque petróleo de 4px (`--btn-rest-shadow`), así se distingue de un campo o una tarjeta. La acción principal va además en negrita. Las horas libres de la grilla son la excepción: descansan planas.
@@ -274,7 +274,8 @@ Rectos, con trazo y un gesto físico claro.
 Indicadores cuadrados de 44px con número en display: blanco con trazo gris en espera, naranja con trazo petróleo en el paso actual, cian en los completados; conector de filete que se llena de cian.
 
 ### Horas
-Grilla de 4 columnas (2 en teléfono), botones blancos de 68px con trazo petróleo y cifras tabulares; la hora elegida va en naranja con la sombra de marca.
+Cada hora libre es un botón cian con sombra petróleo de 3px; la hora elegida pasa a naranja, su complementario, y se levanta con la sombra de 6px.
+Grilla de 4 columnas (2 en teléfono), botones de 68px con trazo petróleo y cifras tabulares.
 
 ### La ventana (componente firma)
 Marco blanco con trazo petróleo de 3px y sombra de ventana, sobre el degradado. Sin barra de título: el video y el texto quedan encuadrados directamente. Dentro, video real del oficio con una etiqueta blanca recta ("Barberías de Sonsón, Antioquia"), la frase principal, el texto, el buscador real con botón naranja y el enlace "¿Cómo funciona?". Cierra con la banda petróleo del titular display. Entrada: la ventana sube 18px, el video se abre como cortina (`clip-path`, 900ms), el titular sube; el contenido es visible desde el primer instante. La sección de dueños repite el marco como segunda ventana.
