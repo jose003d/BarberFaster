@@ -37,7 +37,7 @@ try {
                   FROM wompi_pagos p
                   WHERE p.id_cita = citas.id_cita AND p.estado <> 'APPROVED'
               )
-              AND CONCAT(fecha, ' ', hora_fin) <= ?
+              AND TIMESTAMP(fecha, hora_fin) <= ?
         ");
         $actualizarVencidas->execute([$idBarbero, $ahora->format('Y-m-d H:i:s')]);
     } catch (Throwable $errorMantenimiento) {

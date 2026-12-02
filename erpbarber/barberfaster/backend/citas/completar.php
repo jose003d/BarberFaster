@@ -38,7 +38,7 @@ try {
         SET estado = 'COMPLETADA'
         WHERE id_cita = :id_cita
           AND estado = 'CONFIRMADA'
-          AND CONCAT(fecha, ' ', hora_inicio) <= :ahora
+          AND TIMESTAMP(fecha, hora_inicio) <= :ahora
           AND NOT EXISTS (
               SELECT 1
               FROM wompi_pagos p

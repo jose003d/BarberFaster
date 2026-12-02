@@ -65,7 +65,7 @@ try {
               FROM wompi_pagos p
               WHERE p.id_cita = citas.id_cita AND p.estado <> 'APPROVED'
           )
-          AND CONCAT(fecha, ' ', hora_fin) <= ?
+          AND TIMESTAMP(fecha, hora_fin) <= ?
     ");
     $actualizarVencidas->execute([$idBarberia, $ahoraSql]);
 
@@ -100,7 +100,7 @@ try {
           AND (b.rol = 'BARBERO' OR (b.rol = 'ADMINISTRADOR' AND b.atiende_clientes = 1))
           AND b.estado = 'ACTIVO'
           AND c.estado IN ('PENDIENTE', 'CONFIRMADA')
-          AND CONCAT(c.fecha, ' ', c.hora_fin) > ?
+          AND TIMESTAMP(c.fecha, c.hora_fin) > ?
         GROUP BY c.id_cita
         ORDER BY c.fecha ASC, c.hora_inicio ASC
     ");
@@ -132,7 +132,7 @@ try {
                 c.estado IN ('COMPLETADA', 'CANCELADA')
                 OR (
                   c.estado IN ('PENDIENTE', 'CONFIRMADA')
-                  AND CONCAT(c.fecha, ' ', c.hora_fin) <= ?
+                  AND TIMESTAMP(c.fecha, c.hora_fin) <= ?
                 )
               )
             GROUP BY c.id_cita
