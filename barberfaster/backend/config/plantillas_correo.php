@@ -72,7 +72,7 @@ if (!function_exists('mensajeBarberiaAprobada')) {
     /**
      * @param array{nombre_admin:string, documento_admin:string, correo_admin:string,
      *   nombre_barberia:string, direccion:string, ciudad:string, telefono_barberia:string,
-     *   contrasena_temporal:string, url_login:string, id_solicitud?:int,
+     *   contrasena_temporal:string, url_login:string, url_acceso?:string, id_solicitud?:int,
      *   telefono_admin?:string, fecha_solicitud?:string} $d
      */
     function mensajeBarberiaAprobada(array $d): array
@@ -97,13 +97,13 @@ if (!function_exists('mensajeBarberiaAprobada')) {
             'titulo' => '¡Bienvenido, ' . $d['nombre_admin'] . '!',
             'parrafos' => [
                 'Tu solicitud fue aprobada y la barbería "' . $d['nombre_barberia'] . '" ya está activa en BarberFaster.',
-                'Al iniciar sesión por primera vez el sistema te pedirá cambiar la contraseña temporal por una propia. Después podrás administrar tu personal, servicios, agenda y el perfil de tu barbería.',
+                'Pulsa el botón «Iniciar sesión» y entrarás directamente, sin copiar la contraseña. El sistema te pedirá elegir una contraseña propia. Después podrás administrar tu personal, servicios, agenda y el perfil de tu barbería.',
             ],
             'bloques' => [
                 ['titulo' => 'Datos para iniciar sesión', 'datos' => $datosAcceso],
                 ['titulo' => 'Datos de tu barbería', 'datos' => $datosBarberia],
             ],
-            'boton' => ['texto' => 'Iniciar sesión', 'url' => $d['url_login']],
+            'boton' => ['texto' => 'Iniciar sesión', 'url' => $d['url_acceso'] ?? $d['url_login']],
             'notas' => [
                 'Adjuntamos la constancia de aprobación en PDF para que la conserves.',
                 'Si no solicitaste esta barbería, ignora este mensaje y contacta al equipo de BarberFaster.',

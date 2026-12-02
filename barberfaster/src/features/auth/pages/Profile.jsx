@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch, BASE_URL, handleResponse } from "../../../shared/services/api.js";
-import { PANEL_POR_ROL } from "../auth.js";
+import { CLAVE_CONTRASENA_TEMPORAL, PANEL_POR_ROL } from "../auth.js";
 
 function obtenerUsuarioSesion() {
   try {
@@ -16,8 +16,16 @@ export default function Profile() {
   const navigate = useNavigate();
   const usuario = obtenerUsuarioSesion();
   const cambioObligatorio = Boolean(usuario?.debe_cambiar_contrasena);
+  // Si entró con el botón del correo de aprobación, la contraseña temporal ya
+  // se conoce y no hace falta volver a escribirla.
+  const [contrasenaTemporal] = useState(() => {
+    const guardada = sessionStorage.getItem(CLAVE_CONTRASENA_TEMPORAL);
+    if (!cambioObligatorio) sessionStorage.removeItem(CLAVE_CONTRASENA_TEMPORAL);
+    return cambioObligatorio ? guardada || "" : "";
+  });
+  const [temporalAutomatica, setTemporalAutomatica] = useState(Boolean(contrasenaTemporal));
   const [contrasenas, setContrasenas] = useState({
-    actual: "",
+    actual: contrasenaTemporal,
     nueva: "",
     confirmar: "",
   });
@@ -49,8 +57,14 @@ export default function Profile() {
 
       if (respuesta.status !== "success") {
         setError(respuesta.mensaje || "No se pudo actualizar la contraseña.");
+        // Si la temporal guardada no sirvió, se muestra el campo para escribirla.
+        if (temporalAutomatica && /actual/i.test(respuesta.mensaje || "")) {
+          setTemporalAutomatica(false);
+          setContrasenas((actuales) => ({ ...actuales, actual: "" }));
+        }
         return;
       }
+      sessionStorage.removeItem(CLAVE_CONTRASENA_TEMPORAL);
 
       if (cambioObligatorio) {
         const respuestaSesion = await fetch(`${BASE_URL}/Auth/sesion.php`, {
@@ -107,7 +121,11 @@ export default function Profile() {
         <section className="password-change" aria-labelledby="password-change-title">
           <h3 id="password-change-title">{cambioObligatorio ? "Crea tu contraseña" : "Contraseña"}</h3>
           {cambioObligatorio && (
-            <p>Ingresa tu contraseña temporal (si te registró tu barbería, es tu número de documento) y define una nueva de al menos 8 caracteres.</p>
+            <p>
+              {temporalAutomatica
+                ? "Ya validamos tu contraseña temporal. Solo define una nueva de al menos 8 caracteres."
+                : "Ingresa tu contraseña temporal (si te registró tu barbería, es tu número de documento) y define una nueva de al menos 8 caracteres."}
+            </p>
           )}
           {!mostrarFormulario && (
             <button
@@ -124,6 +142,7 @@ export default function Profile() {
           )}
           {mostrarFormulario && (
           <form className="password-change-form" onSubmit={actualizarContrasena}>
+            {!temporalAutomatica && (
             <label className="login-field">
               {cambioObligatorio ? "Contraseña temporal" : "Contraseña actual"}
               <input
@@ -136,6 +155,7 @@ export default function Profile() {
                 required
               />
             </label>
+            )}
             <label className="login-field">
               Contraseña nueva
               <input

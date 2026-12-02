@@ -71,3 +71,7 @@ export async function cerrarSesion() {
   });
   return handleResponse(response);
 }
+
+// Clave de sessionStorage con la contraseña temporal cuando se entra desde el
+// botón del correo de aprobación; la usa el cambio obligatorio de contraseña.
+export const CLAVE_CONTRASENA_TEMPORAL = "bf_contrasena_temporal";

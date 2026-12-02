@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  CLAVE_CONTRASENA_TEMPORAL,
   loginUsuario,
   PANEL_POR_ROL,
   restablecerContrasena,
@@ -8,6 +9,24 @@ import {
 } from "../auth.js";
 import logoBarberFaster from "../../../assets/logo-barberfaster.png";
 import { limpiarCodigo, propsInputCodigo } from "../../../shared/utils/validacionesColombia.js";
+
+// El correo de aprobación enlaza a /login#acceso=<base64url de {"u","c"}>.
+// El fragmento (#) nunca se envía al servidor ni queda en sus registros; se
+// borra de la barra de direcciones apenas se lee.
+function leerAccesoDelEnlace() {
+  const coincidencia = window.location.hash.match(/^#acceso=([A-Za-z0-9_-]{1,2000})$/);
+  if (!window.location.hash.startsWith("#acceso=")) return null;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  if (!coincidencia) return null;
+  try {
+    const base64 = coincidencia[1].replace(/-/g, "+").replace(/_/g, "/");
+    const datos = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
+    if (typeof datos?.u !== "string" || typeof datos?.c !== "string" || !datos.u || !datos.c) return null;
+    return { identificador: datos.u, password: datos.c };
+  } catch {
+    return null;
+  }
+}
 
 function validarContrasena(contrasena) {
   return Array.from(contrasena).length >= 8
@@ -29,12 +48,19 @@ export default function Login({ onLoginSuccess }) {
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
 
-  const handleSubmit = async (event) => {
+  const accesoDelEnlace = useRef(undefined);
+  if (accesoDelEnlace.current === undefined) accesoDelEnlace.current = leerAccesoDelEnlace();
+
+  const handleSubmit = (event) => {
     event.preventDefault();
+    iniciarSesion(form.identificador, form.password);
+  };
+
+  const iniciarSesion = async (identificadorIngresado, password, desdeEnlace = false) => {
     setError("");
     setMensaje("");
 
-    const identificador = form.identificador.trim();
+    const identificador = identificadorIngresado.trim();
     const esCorreo = identificador.includes("@");
     if (
       !identificador
@@ -45,31 +71,49 @@ export default function Login({ onLoginSuccess }) {
       setError("Ingresa un documento de hasta 30 caracteres o un correo válido de hasta 120 caracteres.");
       return;
     }
-    if (!form.password || form.password.length > 4096) {
+    if (!password || password.length > 4096) {
       setError("Ingresa una contraseña válida.");
       return;
     }
 
     setLoading(true);
     try {
-      const response = await loginUsuario(identificador, form.password);
+      const response = await loginUsuario(identificador, password);
       const user = response.usuario;
 
       if (!user || !PANEL_POR_ROL[user.rol]) {
         throw new Error("No se pudo validar la cuenta. Inténtalo de nuevo.");
       }
 
+      if (desdeEnlace && user.debe_cambiar_contrasena) {
+        sessionStorage.setItem(CLAVE_CONTRASENA_TEMPORAL, password);
+      }
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("erpbarber_auth", "true");
       window.dispatchEvent(new Event("barberfaster-role-change"));
       onLoginSuccess?.(user);
       navigate(PANEL_POR_ROL[user.rol], { replace: true });
     } catch (loginError) {
-      setError(loginError.message || "No se pudo iniciar sesión. Inténtalo de nuevo.");
+      setError(
+        desdeEnlace
+          ? "El enlace del correo ya no es válido (quizá ya cambiaste la contraseña temporal). Inicia sesión con tu documento o correo y tu contraseña."
+          : loginError.message || "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      );
+      if (desdeEnlace) setForm((actual) => ({ ...actual, password: "" }));
     } finally {
       setLoading(false);
     }
   };
+
+  // Entrada directa desde el botón «Iniciar sesión» del correo de aprobación.
+  useEffect(() => {
+    const acceso = accesoDelEnlace.current;
+    if (!acceso) return;
+    accesoDelEnlace.current = null;
+    setForm({ identificador: acceso.identificador, password: acceso.password });
+    iniciarSesion(acceso.identificador, acceso.password, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const iniciarRecuperacion = () => {
     setRecuperacion((actual) => ({
