@@ -193,6 +193,10 @@ ALTER TABLE barberias
 
 No ejecutes el cambio si la columna ya existe. Las instalaciones nuevas incluyen `barberias.dias_trabajo` en `database/restore_database.sql`.
 
+## Botón «Necesito ayuda»
+
+Cada página muestra un botón **Necesito ayuda** que reconoce la ruta actual (y la sección del panel de control) y abre una guía con los pasos de esa página, preguntas frecuentes y un buscador de dudas. En la página principal va en el navbar; en las demás flota abajo a la derecha. Los textos están en `src/shared/ayuda/guiasPorPagina.js`: si agregas una página nueva, agrega allí su guía y su ruta.
+
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
