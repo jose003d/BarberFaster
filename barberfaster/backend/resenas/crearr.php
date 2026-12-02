@@ -50,7 +50,7 @@ try {
         WHERE id_cita = ? AND dni_cliente = ?
           AND (
               estado = 'COMPLETADA'
-              OR (estado = 'CONFIRMADA' AND CONCAT(fecha, ' ', hora_fin) <= ?)
+              OR (estado = 'CONFIRMADA' AND TIMESTAMP(fecha, hora_fin) <= ?)
           )
         FOR UPDATE
     ");

@@ -44,7 +44,7 @@ try {
               FROM wompi_pagos p
               WHERE p.id_cita = citas.id_cita AND p.estado <> 'APPROVED'
           )
-          AND CONCAT(fecha, ' ', hora_fin) <= ?
+          AND TIMESTAMP(fecha, hora_fin) <= ?
     ");
     $actualizarVencidas->execute([$cliente['dni'], $ahora]);
 } catch (Throwable $errorMantenimiento) {
@@ -54,7 +54,8 @@ try {
 try {
     $stmt = $pdo->prepare("
         -- Los servicios van en una subconsulta: sin GROUP BY la consulta funciona
-        -- también con ONLY_FULL_GROUP_BY (modo estricto de MySQL en producción).
+        -- también con ONLY_FULL_GROUP_BY. TIMESTAMP() compara como fecha y no como
+        -- texto (comparar texto falla en producción por mezcla de collations).
         SELECT
             c.id_cita,
             c.id_barberia,
@@ -68,12 +69,12 @@ try {
             c.estado,
             c.notas,
             r.calificacion,
-            (CONCAT(c.fecha, ' ', c.hora_fin) <= ?) AS finalizada,
+            (TIMESTAMP(c.fecha, c.hora_fin) <= ?) AS finalizada,
             (
                 r.id_resena IS NULL
                 AND (
                     c.estado = 'COMPLETADA'
-                    OR (c.estado = 'CONFIRMADA' AND CONCAT(c.fecha, ' ', c.hora_fin) <= ?)
+                    OR (c.estado = 'CONFIRMADA' AND TIMESTAMP(c.fecha, c.hora_fin) <= ?)
                 )
             ) AS calificable,
             (
@@ -99,6 +100,5 @@ try {
     responder(200, true, 'Citas del cliente cargadas.', ['datos' => $citas]);
 } catch (Throwable $e) {
     error_log('Error al listar las citas del cliente: ' . $e->getMessage());
-    // TEMPORAL (diagnóstico): el cliente ya está autenticado por WhatsApp.
-    responder(500, false, 'No se pudieron cargar las citas.', ['detalle' => $e->getMessage()]);
+    responder(500, false, 'No se pudieron cargar las citas.');
 }

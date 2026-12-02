@@ -63,7 +63,7 @@ try {
                   SELECT 1 FROM wompi_pagos p
                   WHERE p.id_cita = citas.id_cita AND p.estado <> 'APPROVED'
               )
-              AND CONCAT(fecha, ' ', hora_fin) <= ?
+              AND TIMESTAMP(fecha, hora_fin) <= ?
         ")->execute([$idBarberia, $ahora->format('Y-m-d H:i:s')]);
     } catch (Throwable $errorMantenimiento) {
         error_log('Métricas: no se pudo actualizar el estado de las citas: ' . $errorMantenimiento->getMessage());
