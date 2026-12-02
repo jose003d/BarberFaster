@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { buscarClientePorDni } from "../../../shared/services/api.js";
-import { actualizarTelefono, telefonoListo } from "../../../shared/utils/telefonoOculto.js";
 import PeekRating from "../components/PeekRating.jsx";
 import ReprogramarCita from "../components/ReprogramarCita.jsx";
 import CalificarServicioModal from "../components/CalificarServicioModal.jsx";
@@ -162,12 +161,15 @@ export default function ClienteDashboard() {
         return;
       }
 
-      // El servidor entrega el teléfono oculto (••••••4567): se autorrellena así y,
-      // al pedir el código, el servidor lo envía al número registrado.
+      // El servidor no entrega el teléfono completo (sería visible para cualquiera que
+      // conozca la cédula): el cliente lo escribe y se comprueba con el código.
       const clienteExistente = resultado.datos;
+      const finalTelefono = String(clienteExistente.telefono_oculto || "").slice(-2);
+
       setNombre(clienteExistente.nombre || "");
-      if (clienteExistente.telefono_oculto) setTelefono(clienteExistente.telefono_oculto);
-      setAviso("Encontramos tu perfil y completamos tus datos.");
+      setAviso(finalTelefono
+        ? `Encontramos tu perfil. Escribe el teléfono que registraste (termina en ${finalTelefono}).`
+        : "Encontramos tu perfil. Escribe el teléfono que registraste.");
     } catch (lookupError) {
       if (dniActual.current.trim() === documento) {
         setError(lookupError.message || "No se pudieron consultar los datos del cliente.");
@@ -204,7 +206,7 @@ export default function ClienteDashboard() {
       setError("Ingresa tu nombre (máximo 100 caracteres).");
       return;
     }
-    if (!telefonoListo(telefono)) {
+    if (!/^\d{10}$/.test(telefono)) {
       setError("Ingresa un número celular colombiano de 10 dígitos.");
       return;
     }
@@ -407,7 +409,7 @@ export default function ClienteDashboard() {
                     type="tel"
                     inputMode="numeric"
                     value={telefono}
-                    onChange={(event) => setTelefono(actualizarTelefono(telefono, event.target.value))}
+                    onChange={(event) => setTelefono(event.target.value.replace(/\D/g, "").slice(0, 10))}
                     required
                     maxLength={10}
                     autoComplete="tel-national"

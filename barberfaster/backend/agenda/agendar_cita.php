@@ -92,17 +92,6 @@ if (!documentoColombiaValido($dni_cliente)) {
     exit();
 }
 
-// Teléfono autorrellenado oculto (••••••4567): se usa el registrado para la cédula.
-// El ticket de verificación igual exige que ese número haya recibido el código.
-if (telefonoEstaOculto($telefono_cliente)) {
-    $telefonoOcultoRecibido = $telefono_cliente;
-    $telefono_cliente = resolverTelefonoOculto($telefono_cliente, $dni_cliente) ?? '';
-    // Las notas de la cita llevan el teléfono para el barbero: se guarda el número real.
-    if ($telefono_cliente !== '' && $notas !== null) {
-        $notas = str_replace($telefonoOcultoRecibido, '+' . normalizarTelefono($telefono_cliente), $notas);
-    }
-}
-
 if (!telefonoValido($telefono_cliente)) {
     http_response_code(422);
     echo json_encode(["status" => "error", "mensaje" => "El número de teléfono no es válido."]);
@@ -326,23 +315,10 @@ try {
     // que ninguna quede guardada si ocurre un error.
     // Primero crea o actualiza el cliente. Esto permite cumplir la relación
     // entre citas y clientes mediante el DNI.
-    // Una cédula ya registrada solo reserva con su propio teléfono: así nadie cambia
-    // el número de otra persona reservando con su cédula y luego entra a su cuenta.
-    $stmtTitular = $pdo->prepare('SELECT telefono FROM clientes WHERE dni = ? FOR UPDATE');
-    $stmtTitular->execute([$dni_cliente]);
-    $telefonoTitular = $stmtTitular->fetchColumn();
-    if (is_string($telefonoTitular) && $telefonoTitular !== ''
-        && normalizarTelefono($telefonoTitular) !== $telefono_cliente) {
-        throw new RuntimeException(
-            'Esta cédula está registrada con otro teléfono (' . ocultarTelefono($telefonoTitular) . '). Usa ese número o pide ayuda a la barbería.',
-            403
-        );
-    }
-
     $stmtCliente = $pdo->prepare("
         INSERT INTO clientes (dni, nombre, telefono)
         VALUES (?, ?, ?)
-        ON DUPLICATE KEY UPDATE nombre = VALUES(nombre)
+        ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), telefono = VALUES(telefono)
     ");
     $stmtCliente->execute([$dni_cliente, $nombre_cliente ?: 'Cliente de agenda', $telefono_cliente ?: null]);
 
