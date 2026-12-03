@@ -24,6 +24,12 @@ import "./BarberiaDiscovery.css";
 import { BASE_URL as BACKEND_URL } from "../../../shared/services/api.js";
 const IMAGE_BASE_URL = `${BACKEND_URL}/uploads`;
 
+// Forma comparable de un texto: sin tildes, sin mayúsculas y con espacios simples.
+const claveTexto = (texto) => String(texto ?? "")
+  .normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .toLocaleLowerCase("es").trim().replace(/\s+/g, " ");
+const tieneTildes = (texto) => /[̀-ͯ]/.test(texto.normalize("NFD"));
+
 // Permite buscar barberías por texto o ciudad y empezar una reserva pública.
 function BarberiaDiscovery() {
   // Conserva locales, filtros y estados de carga/error de la consulta inicial.
@@ -164,20 +170,28 @@ function BarberiaDiscovery() {
   }, [barberiaDetalleId]);
 
   // Deriva opciones de ciudad y resultados sin duplicar datos del servidor.
-  const ciudades = useMemo(
-    () => [...new Set(barberias.map((barberia) => barberia.ciudad?.trim()).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, "es")),
-    [barberias]
-  );
+  // «Sonsón», «Sonson» y «SONSÓN » son la misma ciudad: se agrupan por su forma sin tildes
+  // y se muestra la escrita con tilde, que es la correcta.
+  const ciudades = useMemo(() => {
+    const porClave = new Map();
+    for (const barberia of barberias) {
+      const nombre = barberia.ciudad?.trim().replace(/\s+/g, " ");
+      if (!nombre) continue;
+      const clave = claveTexto(nombre);
+      const actual = porClave.get(clave);
+      if (!actual || (!tieneTildes(actual) && tieneTildes(nombre))) porClave.set(clave, nombre);
+    }
+    return [...porClave].map(([clave, nombre]) => ({ clave, nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  }, [barberias]);
 
   const barberiasFiltradas = useMemo(() => {
-    const termino = busqueda.trim().toLocaleLowerCase("es");
+    const termino = claveTexto(busqueda);
     return barberias.filter((barberia) => {
-      const coincideCiudad = !ciudadSeleccionada || barberia.ciudad === ciudadSeleccionada;
-      const texto = [barberia.nombre, barberia.direccion, barberia.ciudad]
+      const coincideCiudad = !ciudadSeleccionada || claveTexto(barberia.ciudad) === ciudadSeleccionada;
+      const texto = claveTexto([barberia.nombre, barberia.direccion, barberia.ciudad]
         .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("es");
+        .join(" "));
       return coincideCiudad && (!termino || texto.includes(termino));
     });
   }, [barberias, busqueda, ciudadSeleccionada]);
@@ -343,7 +357,7 @@ function BarberiaDiscovery() {
             <span className="visually-hidden">Filtrar por ciudad</span>
             <select value={ciudadSeleccionada} onChange={(event) => setCiudadSeleccionada(event.target.value)}>
               <option value="">Todas las ciudades</option>
-              {ciudades.map((ciudad) => <option key={ciudad} value={ciudad}>{ciudad}</option>)}
+              {ciudades.map((ciudad) => <option key={ciudad.clave} value={ciudad.clave}>{ciudad.nombre}</option>)}
             </select>
           </label>
         </div>
@@ -497,12 +511,15 @@ function BarberiaDiscovery() {
                 </div>
                 <div className="discovery-detail-layout">
                   <div className="discovery-detail-main">
-                    <div className="discovery-detail-photo">
-                      {fotoDetalle ? (
-                        <img src={fotoDetalle} alt={`Barbería ${detalleActivo.barberia.nombre}`} />
-                      ) : (
-                        <HugeiconsIcon icon={ScissorIcon} size={22} strokeWidth={2} aria-hidden="true" />
-                      )}
+                    <div className="discovery-detail-gallery">
+                      <h3>Imagen del establecimiento</h3>
+                      <div className="discovery-detail-photo">
+                        {fotoDetalle ? (
+                          <img src={fotoDetalle} alt={`Barbería ${detalleActivo.barberia.nombre}`} />
+                        ) : (
+                          <HugeiconsIcon icon={ScissorIcon} size={22} strokeWidth={2} aria-hidden="true" />
+                        )}
+                      </div>
                     </div>
                     <div className="discovery-detail-facts">
                       {detalleActivo.barberia.descripcion && (

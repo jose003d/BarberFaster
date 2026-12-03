@@ -780,6 +780,7 @@
 }
 
 .discovery-detail-barbers h3,
+.discovery-detail-gallery h3,
 .discovery-detail-map h3 {
   margin: 0 0 14px;
   font-family: var(--font-display);

@@ -77,6 +77,24 @@ export const propsInputTelefono = {
   autoComplete: 'tel-national',
 };
 
+// Nombre completo: al menos dos palabras de 2 letras o más (nombre y apellido), sin números.
+export const PATRON_NOMBRE_COMPLETO = '[^0-9]*\\p{L}{2,}\\s+\\p{L}{2,}[^0-9]*';
+export const MENSAJE_NOMBRE_COMPLETO_INVALIDO =
+  'Escribe nombre y apellido separados por un espacio, sin números.';
+
+const regexNombreCompleto = new RegExp(`^${PATRON_NOMBRE_COMPLETO}$`, 'u');
+
+export function nombreCompletoValido(valor) {
+  return regexNombreCompleto.test(String(valor ?? '').trim());
+}
+
+export const propsInputNombreCompleto = {
+  pattern: PATRON_NOMBRE_COMPLETO,
+  title: MENSAJE_NOMBRE_COMPLETO_INVALIDO,
+  placeholder: 'Nombre y apellido',
+  autoComplete: 'name',
+};
+
 export const propsInputCodigo = {
   inputMode: 'numeric',
   minLength: CODIGO_DIGITOS,

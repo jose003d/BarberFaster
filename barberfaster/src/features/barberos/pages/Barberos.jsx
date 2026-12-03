@@ -10,7 +10,7 @@ import {
   obtenerUsuarios,
 } from "../../../shared/services/api.js";
 import "./Barberos.css";
-import { limpiarDocumento, limpiarTelefono, propsInputDocumento, propsInputTelefono } from "../../../shared/utils/validacionesColombia.js";
+import { limpiarDocumento, limpiarTelefono, propsInputDocumento, propsInputNombreCompleto, propsInputTelefono } from "../../../shared/utils/validacionesColombia.js";
 
 import { BASE_URL } from "../../../shared/services/api.js";
 import { obtenerBarberiaActivaId } from "../../../shared/services/barberiaActiva.js";
@@ -560,7 +560,7 @@ function Barberos() {
             )}
             <div className="form-group" style={{ marginBottom: "12px" }}>
               <label>Nombre completo:</label>
-              <input type="text" maxLength={150} value={formBarbero.nombre_completo} onChange={(e) => setFormBarbero({ ...formBarbero, nombre_completo: e.target.value })} required />
+              <input type="text" maxLength={150} value={formBarbero.nombre_completo} onChange={(e) => setFormBarbero({ ...formBarbero, nombre_completo: e.target.value })} required {...propsInputNombreCompleto} autoComplete="off" />
             </div>
             <div className="form-group" style={{ marginBottom: "12px" }}>
               <label>Correo electrónico:</label>

@@ -36,7 +36,8 @@
 
 .reprogramar-grilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  /* Ancho mínimo para que «10:30 a. m.» quepa en una línea; si no caben, baja a menos columnas. */
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 6px;
   max-height: 220px;
   overflow-y: auto;
@@ -60,8 +61,10 @@
 /* Los turnos usan el estilo de la reserva (.time-slot-button), más compactos aquí. */
 .reprogramar-grilla .time-slot-button {
   min-height: 44px;
-  padding: 6px;
+  padding: 6px 4px;
   font-size: 0.85rem;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .reprogramar-grilla .time-slot-button small {

@@ -47,6 +47,25 @@ function exigirTelefonoColombia(string $telefono, bool $obligatorio = true): str
     return $limpio;
 }
 
+const MENSAJE_NOMBRE_COMPLETO_INVALIDO = 'Escribe nombre y apellido separados por un espacio, sin números.';
+
+// Nombre completo: al menos dos palabras de 2 letras o más, sin números.
+// Debe coincidir con PATRON_NOMBRE_COMPLETO de src/shared/utils/validacionesColombia.js.
+function nombreCompletoValido(string $nombre): bool
+{
+    return preg_match('/^[^0-9]*\p{L}{2,}\s+\p{L}{2,}[^0-9]*$/u', trim($nombre)) === 1;
+}
+
+// Corta la petición con 422 si el nombre completo no es válido.
+function exigirNombreCompleto(string $nombre): void
+{
+    if (!nombreCompletoValido($nombre)) {
+        http_response_code(422);
+        echo json_encode(['status' => 'error', 'mensaje' => MENSAJE_NOMBRE_COMPLETO_INVALIDO], JSON_UNESCAPED_UNICODE);
+        exit();
+    }
+}
+
 // Los códigos que enviamos por WhatsApp o correo tienen exactamente 6 dígitos.
 function codigoVerificacionValido(string $codigo): bool
 {

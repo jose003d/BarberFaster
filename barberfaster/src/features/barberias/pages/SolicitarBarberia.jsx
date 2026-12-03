@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import logoBarberFaster from "../../../assets/logo-barberfaster.png";
 import { BASE_URL, handleResponse } from "../../../shared/services/api.js";
-import { limpiarDocumento, limpiarTelefono, propsInputDocumento, propsInputTelefono } from "../../../shared/utils/validacionesColombia.js";
+import { limpiarDocumento, limpiarTelefono, propsInputDocumento, propsInputNombreCompleto, propsInputTelefono } from "../../../shared/utils/validacionesColombia.js";
 
 const formularioInicial = {
   nombre_barberia: "",
@@ -93,7 +93,7 @@ export default function SolicitarBarberia() {
             />
           </label>
           <label>Nombre completo
-            <input name="nombre_admin" value={formulario.nombre_admin} onChange={actualizar} maxLength={150} required autoComplete="name" />
+            <input name="nombre_admin" value={formulario.nombre_admin} onChange={actualizar} maxLength={150} required {...propsInputNombreCompleto} />
           </label>
           <div className="barber-request-form-row">
             <label>Teléfono de contacto
