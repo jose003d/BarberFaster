@@ -34,6 +34,7 @@ try {
     $correo = trim((string) ($data['correo'] ?? $data['email'] ?? ''));
     $telefono = trim((string) ($data['telefono'] ?? ''));
     $telefono = exigirTelefonoColombia($telefono, false);
+    exigirNombreCompleto($nombre);
 
     if (
         !$idUsuario

@@ -31,6 +31,7 @@ try {
     $documento = trim((string) ($data['documento'] ?? ''));
     $telefono = trim((string) ($data['telefono'] ?? ''));
     $telefono = exigirTelefonoColombia($telefono, false);
+    exigirNombreCompleto($nombre);
     $correo = trim((string) ($data['correo'] ?? $data['email'] ?? ''));
     $rolSolicitado = strtoupper(trim((string) ($data['rol'] ?? 'BARBERO')));
 

@@ -58,6 +58,8 @@ if (
     exit();
 }
 
+exigirNombreCompleto($campos['nombre_admin']);
+
 if (
     $campos['nombre_barberia'] === ''
     || strlen($campos['nombre_barberia']) > 100
