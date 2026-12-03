@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once '../config/database.php';
+require_once __DIR__ . '/../config/validaciones.php';
 require_once __DIR__ . '/../config/auth.php';
 
 // Solo el superadministrador edita clientes. Sin esta comprobación cualquiera podía
@@ -33,6 +34,7 @@ if (!is_array($data)) {
 $dni = isset($data['dni']) && is_scalar($data['dni']) ? trim((string)$data['dni']) : '';
 $nombre = isset($data['nombre']) && is_scalar($data['nombre']) ? trim((string)$data['nombre']) : '';
 $telefono = isset($data['telefono']) && is_scalar($data['telefono']) ? trim((string)$data['telefono']) : '';
+$telefono = '57' . exigirTelefonoColombia($telefono);
 $correo = isset($data['correo']) && is_scalar($data['correo']) ? trim((string)$data['correo']) : '';
 
 if (
