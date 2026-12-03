@@ -1,7 +1,7 @@
 // src/components/ClienteModal.jsx
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../../../shared/services/api.js';
-import { documentoValido, limpiarDocumento, MENSAJE_DOCUMENTO_INVALIDO, propsInputDocumento } from '../../../shared/utils/validacionesColombia.js';
+import { documentoValido, limpiarDocumento, limpiarTelefono, MENSAJE_DOCUMENTO_INVALIDO, propsInputDocumento, propsInputTelefono } from '../../../shared/utils/validacionesColombia.js';
 
 // Formulario modal para registrar un cliente o actualizar sus datos de contacto.
 export const ClienteModal = ({ isOpen, onClose, clienteEditar, onSuccess }) => {
@@ -22,7 +22,7 @@ export const ClienteModal = ({ isOpen, onClose, clienteEditar, onSuccess }) => {
         dni: clienteEditar.dni || clienteEditar.id_cliente || '',
         nombre: clienteEditar.nombre || '',
         apellido: clienteEditar.apellido || '',
-        telefono: clienteEditar.telefono || ''
+        telefono: limpiarTelefono(clienteEditar.telefono)
       });
     } else {
       setForm({ 
@@ -185,12 +185,11 @@ export const ClienteModal = ({ isOpen, onClose, clienteEditar, onSuccess }) => {
 
           <div style={{ marginBottom: '24px' }}>
             <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Teléfono:</label>
-            <input 
-              type="tel"
-              maxLength={20}
-              value={form.telefono} 
-              onChange={e => setForm({ ...form, telefono: e.target.value })} 
-              placeholder="Número de contacto"
+            <input
+              value={form.telefono}
+              onChange={e => setForm({ ...form, telefono: limpiarTelefono(e.target.value) })}
+              {...propsInputTelefono}
+              required
               className="erp-modal-input"
             />
           </div>

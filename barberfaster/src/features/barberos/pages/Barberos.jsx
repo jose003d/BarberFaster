@@ -10,7 +10,7 @@ import {
   obtenerUsuarios,
 } from "../../../shared/services/api.js";
 import "./Barberos.css";
-import { limpiarDocumento, propsInputDocumento } from "../../../shared/utils/validacionesColombia.js";
+import { limpiarDocumento, limpiarTelefono, propsInputDocumento, propsInputTelefono } from "../../../shared/utils/validacionesColombia.js";
 
 import { BASE_URL } from "../../../shared/services/api.js";
 import { obtenerBarberiaActivaId } from "../../../shared/services/barberiaActiva.js";
@@ -472,7 +472,7 @@ function Barberos() {
                         ...EMPTY_BARBER_FORM,
                         nombre_completo: b.nombre || "",
                         correo: b.correo || "",
-                        telefono: b.telefono || "",
+                        telefono: limpiarTelefono(b.telefono),
                       });
                       setIsModalBarberoOpen(true);
                     }} title="Editar Barbero">
@@ -568,7 +568,7 @@ function Barberos() {
             </div>
             <div className="form-group" style={{ marginBottom: "12px" }}>
               <label>Teléfono:</label>
-              <input type="tel" maxLength={20} value={formBarbero.telefono} onChange={(e) => setFormBarbero({ ...formBarbero, telefono: e.target.value })} />
+              <input value={formBarbero.telefono} onChange={(e) => setFormBarbero({ ...formBarbero, telefono: limpiarTelefono(e.target.value) })} {...propsInputTelefono} />
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
               <button type="button" className="btn-secondary" onClick={() => setIsModalBarberoOpen(false)}>Cancelar</button>

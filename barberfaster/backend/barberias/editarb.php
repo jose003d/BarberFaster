@@ -4,6 +4,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=UTF-8');
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/validaciones.php';
 require_once __DIR__ . '/../config/auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -28,6 +29,7 @@ try {
     $direccion = trim((string) ($data['direccion'] ?? ''));
     $ciudad = trim((string) ($data['ciudad'] ?? ''));
     $telefono = trim((string) ($data['telefono'] ?? ''));
+    $telefono = exigirTelefonoColombia($telefono, false);
     $estado = isset($data['estado'])
         ? strtoupper(trim((string) $data['estado']))
         : null;

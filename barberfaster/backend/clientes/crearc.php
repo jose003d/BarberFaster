@@ -34,6 +34,7 @@ if (!is_array($data)) {
 $dni      = isset($data['dni']) && is_scalar($data['dni']) ? trim((string)$data['dni']) : '';
 $nombre   = isset($data['nombre']) && is_scalar($data['nombre']) ? trim((string)$data['nombre']) : '';
 $telefono = isset($data['telefono']) && is_scalar($data['telefono']) ? trim((string)$data['telefono']) : '';
+$telefono = '57' . exigirTelefonoColombia($telefono);
 $correo   = isset($data['correo']) && is_scalar($data['correo']) ? trim((string)$data['correo']) : '';
 
 if (

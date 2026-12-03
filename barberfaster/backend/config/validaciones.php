@@ -31,6 +31,22 @@ function telefonoColombiaValido(string $telefono): bool
     return preg_match('/^(3\d{9}|60\d{8})$/', $telefono) === 1;
 }
 
+// Corta la petición con 422 si el teléfono no es válido. Si es opcional, acepta vacío.
+// Devuelve el teléfono limpio (solo los 10 dígitos) para guardarlo.
+function exigirTelefonoColombia(string $telefono, bool $obligatorio = true): string
+{
+    $limpio = limpiarTelefonoColombia($telefono);
+    if ($limpio === '' && !$obligatorio) {
+        return '';
+    }
+    if (!telefonoColombiaValido($limpio)) {
+        http_response_code(422);
+        echo json_encode(['status' => 'error', 'mensaje' => MENSAJE_TELEFONO_INVALIDO], JSON_UNESCAPED_UNICODE);
+        exit();
+    }
+    return $limpio;
+}
+
 // Los códigos que enviamos por WhatsApp o correo tienen exactamente 6 dígitos.
 function codigoVerificacionValido(string $codigo): bool
 {

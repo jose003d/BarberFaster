@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../../../shared/services/api.js';
+import { limpiarTelefono, propsInputTelefono } from '../../../shared/utils/validacionesColombia.js';
 
 // Formulario modal para registrar un local o actualizar los datos existentes.
 export const BarberiaModal = ({ isOpen, onClose, barberiaEditar, onSuccess }) => {
@@ -22,7 +23,7 @@ export const BarberiaModal = ({ isOpen, onClose, barberiaEditar, onSuccess }) =>
       setForm({
         nombre: barberiaEditar.nombre || '',
         direccion: barberiaEditar.direccion || '',
-        telefono: barberiaEditar.telefono || '',
+        telefono: limpiarTelefono(barberiaEditar.telefono),
         ciudad: barberiaEditar.ciudad || '',
         hora_apertura: barberiaEditar.hora_apertura || '08:00',
         hora_cierre: barberiaEditar.hora_cierre || '20:00'
@@ -138,7 +139,7 @@ export const BarberiaModal = ({ isOpen, onClose, barberiaEditar, onSuccess }) =>
             </div>
             <div style={{ flex: 1 }}>
               <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', color: 'var(--bf-text)', fontSize: '0.9rem' }}>Teléfono:</label>
-              <input type="tel" maxLength={20} value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} placeholder="Contacto" className="erp-modal-input" />
+              <input value={form.telefono} onChange={e => setForm({ ...form, telefono: limpiarTelefono(e.target.value) })} {...propsInputTelefono} required className="erp-modal-input" />
             </div>
           </div>
 
