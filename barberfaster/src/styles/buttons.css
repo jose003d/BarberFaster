@@ -391,6 +391,11 @@
   box-shadow: 4px 4px 0 var(--bf-paper) !important;
 }
 
+/* El ícono acompaña al texto: cian sobre cian se perdería. */
+#root .discovery-nav[data-tono="petroleo"] .btn-quiet.btn-quiet:not(:hover) svg {
+  color: var(--bf-on-action) !important;
+}
+
 /* ── Horarios de la agenda: cian vivo; la hora elegida, su complementario ── */
 #root button.time-slot-button.time-slot-button:not(:disabled) {
   background: var(--bf-cyan) !important;
