@@ -47,6 +47,36 @@ export const propsInputDocumento = {
   autoComplete: 'off',
 };
 
+// Teléfono colombiano de 10 dígitos: celular (empieza por 3) o fijo (empieza por 60).
+export const TELEFONO_DIGITOS = 10;
+export const PATRON_TELEFONO = '(3[0-9]{9}|60[0-9]{8})';
+export const MENSAJE_TELEFONO_INVALIDO =
+  'El teléfono debe tener 10 dígitos: un celular que empiece por 3 o un fijo que empiece por 60.';
+
+const regexTelefono = new RegExp(`^${PATRON_TELEFONO}$`);
+
+// Deja solo dígitos y quita el indicativo +57 si lo pegaron con él.
+export function limpiarTelefono(valor) {
+  let digitos = String(valor ?? '').replace(/\D/g, '');
+  if (digitos.length > TELEFONO_DIGITOS && digitos.startsWith('57')) digitos = digitos.slice(2);
+  return digitos.slice(0, TELEFONO_DIGITOS);
+}
+
+export function telefonoValido(valor) {
+  return regexTelefono.test(String(valor ?? '').trim());
+}
+
+// Props listas para un <input> de teléfono: el navegador bloquea el envío si no cumple.
+export const propsInputTelefono = {
+  type: 'tel',
+  inputMode: 'numeric',
+  minLength: TELEFONO_DIGITOS,
+  pattern: PATRON_TELEFONO,
+  title: MENSAJE_TELEFONO_INVALIDO,
+  placeholder: '3001234567',
+  autoComplete: 'tel-national',
+};
+
 export const propsInputCodigo = {
   inputMode: 'numeric',
   minLength: CODIGO_DIGITOS,

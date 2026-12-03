@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import logoBarberFaster from "../../../assets/logo-barberfaster.png";
 import { BASE_URL, handleResponse } from "../../../shared/services/api.js";
-import { limpiarDocumento, propsInputDocumento } from "../../../shared/utils/validacionesColombia.js";
+import { limpiarDocumento, limpiarTelefono, propsInputDocumento, propsInputTelefono } from "../../../shared/utils/validacionesColombia.js";
 
 const formularioInicial = {
   nombre_barberia: "",
@@ -23,6 +23,12 @@ export default function SolicitarBarberia() {
 
   const actualizar = (event) => {
     setFormulario((actual) => ({ ...actual, [event.target.name]: event.target.value }));
+  };
+
+  // Solo deja escribir dígitos y corta en 10; el navegador avisa si no es un número colombiano.
+  const actualizarTelefono = (event) => {
+    const { name, value } = event.target;
+    setFormulario((actual) => ({ ...actual, [name]: limpiarTelefono(value) }));
   };
 
   const enviarSolicitud = async (event) => {
@@ -71,7 +77,7 @@ export default function SolicitarBarberia() {
               <input name="ciudad" value={formulario.ciudad} onChange={actualizar} maxLength={80} required />
             </label>
             <label>Teléfono de la barbería
-              <input name="telefono_barberia" type="tel" value={formulario.telefono_barberia} onChange={actualizar} maxLength={20} required />
+              <input name="telefono_barberia" value={formulario.telefono_barberia} onChange={actualizarTelefono} {...propsInputTelefono} required />
             </label>
           </div>
           </fieldset>
@@ -91,7 +97,7 @@ export default function SolicitarBarberia() {
           </label>
           <div className="barber-request-form-row">
             <label>Teléfono de contacto
-              <input name="telefono_admin" type="tel" value={formulario.telefono_admin} onChange={actualizar} maxLength={20} />
+              <input name="telefono_admin" value={formulario.telefono_admin} onChange={actualizarTelefono} {...propsInputTelefono} />
             </label>
             <label>Correo del administrador
               <input name="correo_admin" type="email" value={formulario.correo_admin} onChange={actualizar} maxLength={120} required autoComplete="email" />
