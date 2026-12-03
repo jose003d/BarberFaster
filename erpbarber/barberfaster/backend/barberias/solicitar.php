@@ -46,6 +46,18 @@ if (!documentoColombiaValido($campos['documento_admin'])) {
     exit();
 }
 
+// El teléfono de la barbería es obligatorio; el del administrador, solo si lo escriben.
+$campos['telefono_barberia'] = limpiarTelefonoColombia($campos['telefono_barberia']);
+$campos['telefono_admin'] = limpiarTelefonoColombia($campos['telefono_admin']);
+if (
+    !telefonoColombiaValido($campos['telefono_barberia'])
+    || ($campos['telefono_admin'] !== '' && !telefonoColombiaValido($campos['telefono_admin']))
+) {
+    http_response_code(422);
+    echo json_encode(['status' => 'error', 'mensaje' => MENSAJE_TELEFONO_INVALIDO], JSON_UNESCAPED_UNICODE);
+    exit();
+}
+
 if (
     $campos['nombre_barberia'] === ''
     || strlen($campos['nombre_barberia']) > 100
